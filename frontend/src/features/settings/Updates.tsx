@@ -39,7 +39,8 @@ export function Updates() {
         ) : null}
         {status.data ? (
           <p>
-            You are using <strong>HR Payroll {status.data.current_version}</strong>.
+            You are using{' '}
+            <strong>HR Payroll {status.data.current_version}</strong>.
             {status.data.staged_version
               ? ` Version ${status.data.staged_version} is ready — restart the app to finish updating.`
               : ' Updates are also checked automatically when the app starts.'}
