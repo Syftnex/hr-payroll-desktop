@@ -3,6 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { UpgradeDialog } from './UpgradeDialog'
 import { renderWithProviders } from '../test/helpers'
+import { api } from '../services/api'
+
+vi.mock('../services/api', () => ({ api: vi.fn() }))
+
+const mockApi = vi.mocked(api)
 
 describe('UpgradeDialog', () => {
   it('lists what the full product adds and closes on Not now', async () => {
@@ -21,9 +26,22 @@ describe('UpgradeDialog', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  it('opens the product page in a new tab on Upgrade', async () => {
+  it('asks the backend to open the product page on Upgrade', async () => {
     const user = userEvent.setup()
+    mockApi.mockResolvedValue({ opened: true })
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    renderWithProviders(<UpgradeDialog open onOpenChange={vi.fn()} />)
+    await user.click(await screen.findByRole('button', { name: 'Upgrade' }))
+    expect(mockApi).toHaveBeenCalledWith('/upgrade/open', { method: 'POST' })
+    expect(open).not.toHaveBeenCalled()
+  })
+
+  it('falls back to a new tab when the backend cannot open a browser', async () => {
+    const user = userEvent.setup()
+    mockApi.mockResolvedValue({ opened: false })
+    const open = vi
+      .spyOn(window, 'open')
+      .mockImplementation(() => ({}) as Window)
     renderWithProviders(<UpgradeDialog open onOpenChange={vi.fn()} />)
     await user.click(await screen.findByRole('button', { name: 'Upgrade' }))
     expect(open).toHaveBeenCalledWith(

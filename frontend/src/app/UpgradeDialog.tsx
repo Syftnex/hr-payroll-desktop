@@ -10,7 +10,9 @@ import {
   Grid,
   Inline,
   Stack,
+  toast,
 } from '@syftnex/ui'
+import { api } from '../services/api'
 import {
   ArrowUpRight,
   Blocks,
@@ -29,6 +31,26 @@ import type { LucideIcon } from 'lucide-react'
 
 /** Full Syftnex HR & Payroll product page (Upgrade dialog target). */
 const UPGRADE_URL = 'https://syftnex.com/product/hr-payroll/'
+
+/**
+ * Open the product page in the system browser. window.open does not
+ * leave the desktop webview, so the local backend opens the page;
+ * the plain browser path stays as a fallback (web preview, or a
+ * machine where the backend could not launch a browser).
+ */
+async function openUpgradePage() {
+  try {
+    const result = await api<{ opened: boolean }>('/upgrade/open', {
+      method: 'POST',
+    })
+    if (result.opened) return
+  } catch {
+    // Fall through to the browser path below.
+  }
+  if (!window.open(UPGRADE_URL, '_blank', 'noopener,noreferrer')) {
+    toast.error(`Open ${UPGRADE_URL} in your browser to upgrade.`)
+  }
+}
 
 /**
  * Features of the full Syftnex HR & Payroll product, shown in the
@@ -140,9 +162,7 @@ export function UpgradeDialog({
             type="button"
             variant="primary"
             trailingIcon={<ArrowUpRight size={16} />}
-            onClick={() =>
-              window.open(UPGRADE_URL, '_blank', 'noopener,noreferrer')
-            }
+            onClick={() => void openUpgradePage()}
           >
             Upgrade
           </Button>

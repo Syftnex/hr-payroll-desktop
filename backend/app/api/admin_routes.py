@@ -2,6 +2,7 @@
 manual updates."""
 
 import logging
+import webbrowser
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
@@ -41,6 +42,7 @@ router = APIRouter(
     prefix="/api", tags=["admin"], dependencies=[Depends(get_current_user)]
 )
 CURRENT_VERSION = __version__
+UPGRADE_URL = "https://syftnex.com/product/hr-payroll/"
 logger = logging.getLogger("syftnex")
 
 
@@ -203,6 +205,24 @@ def delete_user(
 def _meta(session: Session, key: str) -> str | None:
     row = session.get(AppMeta, key)
     return row.value if row else None
+
+
+@router.post("/upgrade/open")
+def open_upgrade_page(
+    user: Annotated[User, Depends(get_current_user)],
+) -> dict:
+    """Open the full-product page in the system browser.
+
+    The UI runs in the desktop webview, where window.open does not
+    reach the user's browser, so the backend opens the fixed URL.
+    The address is never taken from the request.
+    """
+    opened = False
+    try:
+        opened = bool(webbrowser.open_new_tab(UPGRADE_URL))
+    except Exception:  # no browser available on this machine
+        logger.warning("Could not open the upgrade page", exc_info=True)
+    return {"opened": opened, "url": UPGRADE_URL}
 
 
 @router.get("/update/status")
