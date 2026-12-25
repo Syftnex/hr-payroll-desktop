@@ -1,0 +1,21 @@
+{
+  "description": "Tauri v2 desktop shell for Syftnex HR Payroll",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "syftnex-hr-payroll-desktop-shell",
+  "private": true,
+  "scripts": {
+    "build": "tauri build",
+    "build:linux": "tauri build --bundles deb,appimage",
+    "build:windows": "tauri build --bundles nsis,msi",
+    "dev": "tauri dev",
+    "icon": "tauri icon src-tauri/icons/source-1024.png",
+    "prepare:sidecar": "node scripts/prepare.mjs",
+    "tauri": "tauri"
+  },
+  "type": "module"
+}

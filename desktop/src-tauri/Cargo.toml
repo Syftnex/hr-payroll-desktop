@@ -1,0 +1,28 @@
+[package]
+name = "syftnex-hr-payroll-desktop"
+version = "0.1.0"
+description = "Syftnex HR Payroll shell"
+authors = ["Syftnex"]
+edition = "2021"
+
+[lib]
+name = "syftnex_hr_payroll_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# OS RNG for the per-attempt sidecar health nonce (see src/lib.rs).
+getrandom = "0.3"
+
+[target.'cfg(unix)'.dependencies]
+# SIGTERM/SIGINT (logout, `kill`, systemd) bypass the window-close event;
+# without this the sidecar would be orphaned.
+signal-hook = "0.3"

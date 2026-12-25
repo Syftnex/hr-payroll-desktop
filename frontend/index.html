@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-sx-theme="system" data-sx-ui="">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Defence-in-depth for the session token (see src/services/api.ts):
+    same-origin only, no plugins, no external connect/img/font.
+    The @syftnex/ui theme-init inline script is injected before
+    this meta (head-prepend in vite.config.ts), so it runs before
+    the policy applies; everything after it must be same-origin.
+    style-src keeps 'unsafe-inline' because @syftnex/ui sets
+    inline styles; script-src does not. blob: images are the
+    authenticated company logo object URL. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HR Payroll</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Host reset only (not component CSS): @syftnex/ui styles.css does
+    not reset the browser's default 8px body margin, which left a
+    white frame around the app shell. All component styling remains
+    in @syftnex/ui (one documented exception: app.css sizes the
+    wide Upgrade dialog, which has no size prop). -->
+    <style>
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

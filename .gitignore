@@ -1,0 +1,43 @@
+# Common (Syftnex standards configurations/common + python + frontend)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.log
+.DS_Store
+.idea/
+.vscode/*.local.json
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+# Local desktop data — never commit customer data
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+backups/
+.npmrc
+frontend/vendor/
+# Internal Syftnex design/standards — not published
+docs/design/
+docs/standards/
+docs/STANDARDS_SUMMARY.md
+docs/STANDARDS_COMPLIANCE.md
+frontend/design-reference/
+screenshots/
+demo-recording/
+demo-voice/
+desktop/.sidecar-dist/
+desktop/.pyinstaller-build/
+desktop/src-tauri/binaries/
+.coverage

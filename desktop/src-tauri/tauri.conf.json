@@ -1,0 +1,81 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'sha256-0gkCRQcZY05bA6go96BZgdHVChUhiMO70mi2EHrNLuk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    },
+    "windows": [
+      {
+        "center": true,
+        "height": 800,
+        "label": "main",
+        "minHeight": 640,
+        "minWidth": 1024,
+        "resizable": true,
+        "title": "HR Payroll",
+        "url": "index.html",
+        "width": 1280
+      }
+    ],
+    "withGlobalTauri": false
+  },
+  "build": {
+    "beforeBuildCommand": "node scripts/prepare.mjs",
+    "beforeDevCommand": "node scripts/prepare.mjs",
+    "frontendDist": "../ui"
+  },
+  "bundle": {
+    "active": true,
+    "category": "Business",
+    "copyright": "Copyright \u00a9 Syftnex",
+    "externalBin": [
+      "binaries/hrpayroll-backend"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": false
+      },
+      "deb": {
+        "section": "office"
+      }
+    },
+    "longDescription": "Syftnex HR Payroll: free, single-computer, offline-first HR and payroll. The local backend binds to loopback only; customer data stays on this computer.",
+    "shortDescription": "Offline HR & payroll for a single computer",
+    "targets": [
+      "deb",
+      "appimage",
+      "nsis",
+      "msi"
+    ],
+    "windows": {
+      "nsis": {
+        "displayLanguageSelector": false,
+        "installMode": "currentUser",
+        "languages": [
+          "English"
+        ],
+        "startMenuFolder": "Syftnex"
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "wix": {
+        "language": "en-US"
+      }
+    },
+    "license": "LicenseRef-Syftnex-Free-Use",
+    "licenseFile": "../../LICENSE",
+    "resources": {
+      "../../LICENSE": "LICENSE"
+    }
+  },
+  "identifier": "com.syftnex.hrpayroll",
+  "productName": "Syftnex HR & Payroll"
+}

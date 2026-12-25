@@ -1,0 +1,4 @@
+# Packaging-only build dependency for the PyInstaller sidecar.
+# Pinned exactly for reproducible builds; prepare.mjs and CI install
+# from this file. Bump deliberately and rebuild/re-test the sidecar.
+pyinstaller==6.22.3

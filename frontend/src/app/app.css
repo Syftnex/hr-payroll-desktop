@@ -1,0 +1,9 @@
+/* Host-level dialog sizing. @syftnex/ui Dialog has no size prop
+   (docs/api.md) and its overlay defaults to 480px; the Upgrade
+   dialog lists eleven features in the two-column Grid, so it
+   needs the wide treatment, mirroring the library's own
+   filter-dialog :has() pattern. */
+dialog.sx-overlay:has(> .sx-dialog-content.upgrade-dialog) {
+  width: min(960px, 94vw);
+  max-width: 94vw;
+}

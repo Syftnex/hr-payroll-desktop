@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "description": "Main window (local splash page only): invoke the app's own backend_status/retry_backend/open_logs/quit_app commands. No core/plugin permissions \u2014 the sidecar is spawned from Rust, never from JS, and the splash uses no window/event/path APIs. No remote URLs, so the backend origin the window navigates to gets no IPC access.",
+  "identifier": "default",
+  "permissions": [
+    "allow-backend-status",
+    "allow-retry-backend",
+    "allow-open-logs",
+    "allow-quit-app"
+  ],
+  "windows": [
+    "main"
+  ]
+}
