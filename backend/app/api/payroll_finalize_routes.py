@@ -39,9 +39,7 @@ router = APIRouter(
 
 class FinalizeIn(ApiModel):
     confirm: bool = False
-    # Required when the draft has blocking warnings (negative net
-    # pay or a missing salary structure): finalizing anyway must be
-    # an explicit acknowledgement, not a silent click-through.
+    # Explicit acknowledgement is required for blocking warnings.
     warnings_acknowledged: bool = False
 
 
@@ -74,8 +72,7 @@ def finalize_payroll(
             + " ".join(blocking)
             + " Set warnings_acknowledged=true to finalize anyway.",
         )
-    # Atomic finalize claim: exactly one concurrent request can move
-    # the run draft -> finalized at the version it read. The loser
+    # Atomic claim prevents concurrent finalization.
     expected_version = run.version or 0
     claim_statement = (
         update(PayrollRun)
