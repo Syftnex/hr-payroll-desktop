@@ -66,11 +66,13 @@ jobs:
             artifact-paths: |
               desktop/src-tauri/target/release/bundle/deb/*.deb
               desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+              desktop/src-tauri/target/release/bundle/appimage/*.AppImage.sig
           - os: windows-latest
             bundles: nsis,msi
             artifact: windows-installers
             artifact-paths: |
               desktop/src-tauri/target/release/bundle/nsis/*.exe
+              desktop/src-tauri/target/release/bundle/nsis/*.exe.sig
               desktop/src-tauri/target/release/bundle/msi/*.msi
     runs-on: ${{ matrix.os }}
     steps:
@@ -136,7 +138,14 @@ jobs:
       - name: Build installers
         working-directory: desktop
         shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::TAURI_SIGNING_PRIVATE_KEY secret is not set (updater signing)"
+            exit 1
+          fi
           rm -rf src-tauri/target/release/bundle
           npx tauri build --bundles ${{ matrix.bundles }}
 
@@ -165,7 +174,32 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           ls -R installers
-          mapfile -t files < <(find installers -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.deb' -o -name '*.AppImage' \))
+          python3 - <<'PYEOF'
+          import datetime, glob, json, os
+          tag = os.environ["TAG"]
+          base = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}"
+          platforms = {}
+          for pattern, platform in [("*.exe", "windows-x86_64"), ("*.AppImage", "linux-x86_64")]:
+              for path in glob.glob(f"installers/**/{pattern}", recursive=True):
+                  sig = path + ".sig"
+                  if os.path.exists(sig):
+                      platforms[platform] = {
+                          "signature": open(sig).read().strip(),
+                          "url": f"{base}/{os.path.basename(path)}",
+                      }
+          if len(platforms) != 2:
+              raise SystemExit(f"updater artifacts missing: {sorted(platforms)}")
+          latest = {
+              "version": tag.removeprefix("v"),
+              "notes": f"HR Payroll {tag}",
+              "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "platforms": platforms,
+          }
+          with open("installers/latest.json", "w") as handle:
+              json.dump(latest, handle, indent=2)
+          print(json.dumps(latest, indent=2))
+          PYEOF
+          mapfile -t files < <(find installers -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.sig' -o -name 'latest.json' \))
           if [ ${#files[@]} -eq 0 ]; then echo "::error::No installer files found"; exit 1; fi
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber

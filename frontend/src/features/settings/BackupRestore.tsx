@@ -135,6 +135,7 @@ export function BackupRestore({
           : 'syftnex-hr-payroll-backup.zip',
         'POST',
         passphrase ? { passphrase } : {},
+        false,
       )
       setBackupPassphrase('')
       setBackupPassphraseConfirm('')
@@ -153,12 +154,11 @@ export function BackupRestore({
     setBusy('/export/all.zip')
     setError(null)
     try {
-      const result = await apiDownload(
+      await apiDownload(
         '/export/all.zip',
         'syftnex-hr-payroll-export.zip',
         'GET',
       )
-      toast.success(`${result.filename} downloaded.`)
     } catch (caught) {
       setError(caught)
     } finally {

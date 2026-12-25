@@ -7,7 +7,9 @@ behaviour are unchanged (payroll_routes aggregates the routers).
 import csv
 import io
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import (
     APIRouter,
@@ -39,7 +41,7 @@ from app.db.models import (
     User,
 )
 from app.services.audit import record_audit
-from app.services.pdf import make_pdf
+from app.services.pdf import make_report_pdf
 
 router = APIRouter(
     prefix="/api", tags=["payroll"], dependencies=[Depends(get_current_user)]
@@ -299,13 +301,30 @@ def report_pdf(
         session, report_name, month, employee_id, status, user=user
     )
     title = report_name.replace("-", " ").title()
-    lines = [company.name, f"{title}" + (f" - {month}" if month else ""), ""]
-    lines.append(" | ".join(headers))
-    lines.append("-" * 100)
-    for row in rows:
-        lines.append(" | ".join(str(value) for value in row))
-    if not rows:
-        lines.append("No records.")
+    filters = [f"{len(rows)} record(s)"]
+    if month:
+        filters.append(f"Month: {month}")
+    if status:
+        filters.append(f"Status: {status}")
+    generated = datetime.now(ZoneInfo(company.timezone)).strftime(
+        "%d %b %Y, %I:%M %p"
+    )
+    filters.append(f"Generated {generated}")
+    # PDF shows the readable subset; CSV keeps every column.
+    pdf_columns = {
+        "employee-register": [
+            "code", "name", "phone", "email", "joining_date",
+            "department", "designation", "status",
+        ],
+        "payroll-register": [
+            "code", "name", "basic_minor", "gross_minor",
+            "deductions_minor", "net_minor", "adjustments_minor",
+            "net_with_adjustments_minor", "unpaid_days", "paid_status",
+        ],
+    }.get(report_name, headers)
+    indexes = [headers.index(column) for column in pdf_columns]
+    pdf_headers = [headers[index] for index in indexes]
+    pdf_rows = [[row[index] for index in indexes] for row in rows]
     record_audit(
         session,
         user,
@@ -316,7 +335,14 @@ def report_pdf(
     )
     session.commit()
     return Response(
-        content=make_pdf(title, lines, landscape=True),
+        content=make_report_pdf(
+            company_name=company.name,
+            title=title,
+            subtitle=" | ".join(filters),
+            headers=pdf_headers,
+            rows=pdf_rows,
+            currency=company.currency,
+        ),
         media_type="application/pdf",
         headers={
             "Content-Disposition": f"attachment; filename={report_name}.pdf",

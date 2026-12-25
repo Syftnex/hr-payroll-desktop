@@ -342,8 +342,10 @@ export function usePayrollProcess({
       await apiDownload(
         `/payroll/${run.id}/lines/${line.id}/payslip.pdf`,
         `payslip-${line.code}-${run.month}.pdf`,
+        'GET',
+        undefined,
+        `Payslip downloaded for ${line.employee_name}.`,
       )
-      toast.success(`Payslip downloaded for ${line.employee_name}.`)
     } catch (caught) {
       setActionError(caught)
     }

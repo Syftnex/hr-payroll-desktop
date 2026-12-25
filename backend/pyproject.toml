@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "syftnex-hr-payroll-backend"
-version = "0.1.0"
+version = "0.1.1"
 description = "Syftnex HR Payroll — local FastAPI backend (environment skeleton)"
 requires-python = ">=3.11"
 dependencies = [
@@ -19,6 +19,8 @@ dependencies = [
     # OS credential store for the data-encryption key; runtime
     # falls back to a 0600 key file when no backend is available.
     "keyring>=25,<26",
+    # Windows has no system IANA database; zoneinfo needs this.
+    "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]

@@ -69,6 +69,7 @@ export function App() {
     goTo,
     startSession,
     logout,
+    retryBoot,
   } = useAppSession()
 
   if (phase.kind === 'checking') {
@@ -92,15 +93,11 @@ export function App() {
         title="Service unavailable"
         brand={<AppBrand branding={PRODUCT_BRANDING} />}
         appearance={<ThemeSwitcher />}
-        description="The local backend should be running on this computer (127.0.0.1:8765). Restart the application, then reload this page. Your data has not been changed."
+        description="The local backend is not responding yet. This page keeps retrying on its own; if it does not recover, restart the application. Your data has not been changed."
       >
         <ErrorState
           action={
-            <Button
-              type="button"
-              variant="primary"
-              onClick={() => window.location.reload()}
-            >
+            <Button type="button" variant="primary" onClick={retryBoot}>
               Try again
             </Button>
           }

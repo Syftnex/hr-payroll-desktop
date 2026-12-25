@@ -37,6 +37,21 @@ export function Updates({
   const fileKey = file ? `${file.name}:${file.size}` : null
   const canApply = Boolean(file && verified && verifiedFor === fileKey)
 
+  async function checkOnline() {
+    setBusy('online')
+    setError(null)
+    try {
+      await api('/update/check-online', { method: 'POST' })
+      toast.success(
+        'Checking for updates… If a new version is available, you will be asked to install it.',
+      )
+    } catch (caught) {
+      setError(caught)
+    } finally {
+      setBusy(null)
+    }
+  }
+
   async function verify() {
     if (!file) {
       setError(new Error('Choose a signed update package (.zip) first.'))
@@ -87,7 +102,7 @@ export function Updates({
   return (
     <PageSection
       title="Updates"
-      description="Manual signed update packages. Verify a package first, then apply it — a verified backup is taken before anything changes."
+      description="One-click updates from GitHub Releases, or a manual signed update package. Your data stays on this computer either way."
     >
       <Stack>
         {shownError ? (
@@ -143,6 +158,22 @@ export function Updates({
             </Stack>
           </Alert>
         ) : null}
+        <Toolbar aria-label="Online update">
+          <Button
+            type="button"
+            variant="primary"
+            loading={busy === 'online'}
+            onClick={() => void checkOnline()}
+          >
+            Check for updates
+          </Button>
+          <span>
+            <small>
+              Downloads the signed installer from GitHub Releases and restarts
+              the app. Checked automatically on startup too.
+            </small>
+          </span>
+        </Toolbar>
         <Toolbar aria-label="Update package">
           <FormField label="Signed update package (.zip)">
             <Input

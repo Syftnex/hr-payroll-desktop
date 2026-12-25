@@ -12,7 +12,6 @@ import {
   Spinner,
   Stack,
   Toolbar,
-  toast,
 } from '@syftnex/ui'
 import { Download } from 'lucide-react'
 import {
@@ -82,12 +81,14 @@ export function ReportsPage() {
     setBusyId(`${reportId}.${format}`)
     setError(null)
     try {
+      const title =
+        REPORTS.find((report) => report.id === reportId)?.title ?? reportId
       await apiDownload(
         `/reports/${reportId}.${format}${query ? `?${query}` : ''}`,
         `${reportId}-${month || 'all'}.${format}`,
-      )
-      toast.success(
-        `${reportId.replace(/-/g, ' ')} (${format.toUpperCase()}) downloaded with the selected filters.`,
+        'GET',
+        undefined,
+        `${title} (${format.toUpperCase()}) downloaded.`,
       )
     } catch (caught) {
       setError(caught)

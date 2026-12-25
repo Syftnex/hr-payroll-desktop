@@ -7,6 +7,7 @@ from app.services.pdf_images import (
     product_logo_image,
 )
 from app.services.pdf_payslip import PayslipData, make_payslip_pdf
+from app.services.pdf_report import make_report_pdf
 from app.services.pdf_writer import make_pdf
 
 __all__ = [
@@ -14,6 +15,7 @@ __all__ = [
     "PayslipData",
     "make_pdf",
     "make_payslip_pdf",
+    "make_report_pdf",
     "prepare_logo_image",
     "product_logo_image",
     "transliterate",

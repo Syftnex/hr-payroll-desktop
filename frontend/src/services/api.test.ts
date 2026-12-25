@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { toast } from '@syftnex/ui'
 import {
   ApiError,
   api,
+  apiDownload,
   formatMoney,
   getToken,
   hasPermission,
@@ -151,5 +153,29 @@ describe('money formatting', () => {
     expect(parseMoneyToMinor('1,500.50')).toBe(150050)
     expect(parseMoneyToMinor('abc')).toBeNull()
     expect(parseMoneyToMinor('1.234')).toBeNull()
+  })
+})
+
+describe('downloads', () => {
+  it('shows a success toast for every download/export', async () => {
+    const success = vi.spyOn(toast, 'success').mockImplementation(() => '')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('code,name\nEMP-001,Sarah\n', {
+            status: 200,
+            headers: {
+              'Content-Disposition': 'attachment; filename=employees.csv',
+            },
+          }),
+      ),
+    )
+    URL.createObjectURL = vi.fn(() => 'blob:test')
+    URL.revokeObjectURL = vi.fn()
+    const result = await apiDownload('/employees/export.csv', 'employees.csv')
+    expect(result.filename).toBe('employees.csv')
+    expect(success).toHaveBeenCalledWith('employees.csv downloaded.')
+    success.mockRestore()
   })
 })

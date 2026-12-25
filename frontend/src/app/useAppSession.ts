@@ -132,50 +132,86 @@ export function useAppSession() {
     setPhase({ kind: 'login', companyName, notice })
   }, [])
 
+  const [bootAttempt, setBootAttempt] = useState(0)
+  const retryBoot = useCallback(() => {
+    setPhase({ kind: 'checking' })
+    setBootAttempt((attempt) => attempt + 1)
+  }, [])
+
   useEffect(() => {
     let cancelled = false
+    // The sidecar can still be starting (first launch, antivirus scan
+    // on Windows) when the page loads. Retry for up to ~30s instead
+    // of landing on "Service unavailable" on the first failure.
     async function boot() {
-      try {
-        const status = await api<SetupStatus>('/setup/status')
-        if (cancelled) return
-        if (!status.setup_complete) {
-          setPhase({ kind: 'setup', status })
-          return
-        }
-        // Restore the session from the HttpOnly cookie (the
-        // in-memory token does not survive a reload). A 401 simply
+      for (let attempt = 0; ; attempt += 1) {
         try {
-          const me = await api<{ user: User; company: Company }>('/auth/me')
-          if (!cancelled) {
-            setCurrentUserId(me.user.id)
-            setPhase({ kind: 'app', user: me.user, company: me.company })
-          }
+          await bootOnce()
           return
         } catch (caught) {
-          if (caught instanceof ApiError && caught.status === 401) {
-            setToken(null)
-          } else {
-            throw caught
+          const transient =
+            caught instanceof ApiError &&
+            (caught.status === 0 ||
+              caught.status >= 500 ||
+              caught.message.includes('unexpected response'))
+          if (cancelled) return
+          if (!transient || attempt >= 30) {
+            setPhase({ kind: 'unreachable', message: errorMessage(caught) })
+            return
           }
+          await new Promise((resolve) => window.setTimeout(resolve, 1000))
+          if (cancelled) return
         }
-        if (!cancelled)
-          setPhase({
-            kind: 'login',
-            companyName: status.company_name,
-            notice: status.restart_required
-              ? `A different data directory is configured${status.configured_data_dir ? ` (${status.configured_data_dir})` : ''} and will apply on next launch. Restart the application to use it; until then the current data directory${status.data_dir ? ` (${status.data_dir})` : ''} stays in use.`
-              : null,
-          })
-      } catch (caught) {
-        if (!cancelled)
-          setPhase({ kind: 'unreachable', message: errorMessage(caught) })
       }
+    }
+    async function bootOnce() {
+      const status = await api<SetupStatus>('/setup/status')
+      if (cancelled) return
+      if (!status.setup_complete) {
+        setPhase({ kind: 'setup', status })
+        return
+      }
+      // Restore the session from the HttpOnly cookie (the
+      // in-memory token does not survive a reload). A 401 simply
+      try {
+        const me = await api<{ user: User; company: Company }>('/auth/me')
+        if (!cancelled) {
+          setCurrentUserId(me.user.id)
+          setPhase({ kind: 'app', user: me.user, company: me.company })
+        }
+        return
+      } catch (caught) {
+        if (caught instanceof ApiError && caught.status === 401) {
+          setToken(null)
+        } else {
+          throw caught
+        }
+      }
+      if (!cancelled)
+        setPhase({
+          kind: 'login',
+          companyName: status.company_name,
+          notice: status.restart_required
+            ? `A different data directory is configured${status.configured_data_dir ? ` (${status.configured_data_dir})` : ''} and will apply on next launch. Restart the application to use it; until then the current data directory${status.data_dir ? ` (${status.data_dir})` : ''} stays in use.`
+            : null,
+        })
     }
     void boot()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [bootAttempt])
+
+  // Keep retrying in the background while unreachable, so the app
+  // recovers on its own once the backend is up.
+  useEffect(() => {
+    if (phase.kind !== 'unreachable') return
+    const timer = window.setTimeout(
+      () => setBootAttempt((attempt) => attempt + 1),
+      5000,
+    )
+    return () => window.clearTimeout(timer)
+  }, [phase.kind])
 
   // Auto-lock after company-configured inactivity.
   const autoLockMinutes =
@@ -268,5 +304,6 @@ export function useAppSession() {
     goTo,
     startSession,
     logout,
+    retryBoot,
   }
 }

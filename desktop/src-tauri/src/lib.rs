@@ -26,6 +26,7 @@ use tauri::{AppHandle, Manager, RunEvent, State, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
+use tauri_plugin_updater::UpdaterExt;
 
 const SIDECAR_NAME: &str = "hrpayroll-backend";
 const MAX_START_ATTEMPTS: u32 = 3;
@@ -67,6 +68,7 @@ struct BackendState {
     generation: AtomicU64,
     terminated_generation: AtomicU64,
     shutting_down: AtomicBool,
+    update_watcher_started: AtomicBool,
     splash_url: Mutex<Option<tauri::Url>>,
     recent_log: Mutex<VecDeque<String>>,
 }
@@ -84,6 +86,7 @@ impl Default for BackendState {
             generation: AtomicU64::new(0),
             terminated_generation: AtomicU64::new(0),
             shutting_down: AtomicBool::new(false),
+            update_watcher_started: AtomicBool::new(false),
             splash_url: Mutex::new(None),
             recent_log: Mutex::new(VecDeque::new()),
         }
@@ -490,6 +493,10 @@ fn start_backend(app: AppHandle) {
             }
             if healthy {
                 set_status(&app, "ready", "Backend ready.".into(), Some(port));
+                if !backend.update_watcher_started.swap(true, Ordering::SeqCst) {
+                    watch_update_requests(app.clone());
+                    check_for_update(app.clone(), false);
+                }
                 match format!("http://127.0.0.1:{port}/").parse::<tauri::Url>() {
                     Ok(url) => navigate(&app, url),
                     Err(e) => {
@@ -523,6 +530,128 @@ fn start_backend(app: AppHandle) {
         set_status(&app, "failed", detail.clone(), None);
         show_main_window(&app);
         failure_dialog(&app, &detail);
+    });
+}
+
+/// One-click update from GitHub Releases (signed; see
+/// plugins.updater in tauri.conf.json). `manual` checks report
+/// "up to date" and errors; the startup check stays silent unless an
+/// update is available.
+fn check_for_update(app: AppHandle, manual: bool) {
+    tauri::async_runtime::spawn(async move {
+        let updater = match app.updater() {
+            Ok(updater) => updater,
+            Err(error) => {
+                if manual {
+                    update_dialog(&app, &format!("Update check failed: {error}"));
+                }
+                return;
+            }
+        };
+        match updater.check().await {
+            Ok(Some(update)) => {
+                let version = update.version.clone();
+                let notes = update.body.clone().unwrap_or_default();
+                let app_for_install = app.clone();
+                app.dialog()
+                    .message(format!(
+                        "HR Payroll {version} is available.\n\n{notes}\n\n\
+                         Download and install it now? The app will restart; \
+                         your data stays on this computer."
+                    ))
+                    .title("Update available")
+                    .kind(MessageDialogKind::Info)
+                    .buttons(MessageDialogButtons::OkCancelCustom(
+                        "Install update".into(),
+                        "Later".into(),
+                    ))
+                    .show(move |install| {
+                        if install {
+                            install_update(app_for_install.clone(), update);
+                        }
+                    });
+            }
+            Ok(None) => {
+                if manual {
+                    update_dialog(&app, "You are on the latest version.");
+                }
+            }
+            Err(error) => {
+                if manual {
+                    update_dialog(
+                        &app,
+                        &format!(
+                            "Could not check for updates. Check your internet \
+                             connection and try again.\n\n{error}"
+                        ),
+                    );
+                }
+            }
+        }
+    });
+}
+
+fn install_update(app: AppHandle, update: tauri_plugin_updater::Update) {
+    tauri::async_runtime::spawn(async move {
+        // Download first, while the backend still runs; stop it only
+        // for the install step so its files are not locked.
+        let bytes = match update.download(|_, _| {}, || {}).await {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                update_dialog(&app, &format!("Update download failed: {error}"));
+                return;
+            }
+        };
+        app.state::<BackendState>()
+            .shutting_down
+            .store(true, Ordering::SeqCst);
+        kill_backend(&app);
+        match update.install(bytes) {
+            Ok(()) => app.restart(),
+            Err(error) => {
+                update_dialog(
+                    &app,
+                    &format!(
+                        "Update install failed: {error}\n\nRestart the app \
+                         and try again, or download the installer from \
+                         GitHub Releases."
+                    ),
+                );
+                start_backend(app.clone());
+            }
+        }
+    });
+}
+
+fn update_dialog(app: &AppHandle, message: &str) {
+    app.dialog()
+        .message(message.to_string())
+        .title("HR Payroll updates")
+        .kind(MessageDialogKind::Info)
+        .buttons(MessageDialogButtons::Ok)
+        .show(|_| {});
+}
+
+/// The web UI has no Tauri IPC (it is served by the backend), so its
+/// "Check for updates" button drops a flag file in the data folder
+/// via the backend; poll for it here.
+fn watch_update_requests(app: AppHandle) {
+    std::thread::spawn(move || loop {
+        std::thread::sleep(Duration::from_secs(2));
+        if app
+            .state::<BackendState>()
+            .shutting_down
+            .load(Ordering::SeqCst)
+        {
+            continue;
+        }
+        if let Ok(dir) = data_dir(&app) {
+            let flag = dir.join("update-check.request");
+            if flag.exists() {
+                let _ = std::fs::remove_file(&flag);
+                check_for_update(app.clone(), true);
+            }
+        }
     });
 }
 
@@ -567,6 +696,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(BackendState::default())
         .invoke_handler(tauri::generate_handler![
             backend_status,

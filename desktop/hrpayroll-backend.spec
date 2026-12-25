@@ -5,7 +5,7 @@
 # src-tauri/binaries/hrpayroll-backend-<target-triple>[.exe] for Tauri.
 import os
 
-from PyInstaller.utils.hooks import collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 FRONTEND_DIST = os.path.join(ROOT, "frontend", "dist")
@@ -22,6 +22,7 @@ hiddenimports = (
     # discovered dynamically, so collect them explicitly. The app
     # falls back to a 0600 key file when no backend works.
     + collect_submodules("keyring")
+    + ["tzdata"]
     + [
         "sqlalchemy.dialects.sqlite",
         "sqlalchemy.pool",
@@ -34,7 +35,8 @@ a = Analysis(
     pathex=[os.path.join(ROOT, "backend")],
     binaries=[],
     # React build served by the backend (same-origin /api requirement).
-    datas=[(FRONTEND_DIST, "frontend-dist"),
+    datas=collect_data_files("tzdata")
+    + [(FRONTEND_DIST, "frontend-dist"),
            (os.path.join(ROOT, "backend", "app", "assets"), "app/assets")],
     hiddenimports=hiddenimports,
     hookspath=[],

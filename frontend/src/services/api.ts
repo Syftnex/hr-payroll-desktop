@@ -3,6 +3,8 @@
 
 // Legacy key from before cookie auth; purged so a token stored by an
 // older build does not linger in sessionStorage.
+import { toast } from '@syftnex/ui'
+
 const LEGACY_TOKEN_KEY = 'syftnex-hr-payroll-token'
 try {
   sessionStorage.removeItem(LEGACY_TOKEN_KEY)
@@ -143,6 +145,9 @@ export async function apiDownload(
   filename: string,
   method: 'GET' | 'POST' = 'GET',
   body?: unknown,
+  // Every download/export confirms with a toast; pass a custom
+  // message, or false when the caller shows its own.
+  successMessage?: string | false,
 ): Promise<DownloadResult> {
   const headers: Record<string, string> = { ...authHeaders() }
   let payload: string | undefined
@@ -176,7 +181,11 @@ export async function apiDownload(
   document.body.appendChild(anchor)
   anchor.click()
   anchor.remove()
-  URL.revokeObjectURL(url)
+  // Revoking immediately can cancel the download in some webviews.
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000)
+  if (successMessage !== false) {
+    toast.success(successMessage ?? `${usedName} downloaded.`)
+  }
   return {
     filename: usedName,
     savedTo: response.headers.get('X-Backup-Saved-To'),
@@ -209,7 +218,6 @@ export function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message
   return 'Something went wrong. Please try again.'
 }
-
 
 export type UserRole = 'admin' | 'operator'
 
@@ -1136,7 +1144,6 @@ export function parseApiResponse<T>(
   // whose fields the caller does not read).
   return data as T
 }
-
 
 /** Money is integer minor units (paisa). Render in the company currency.
  * Formatting/parsing below use integer/string arithmetic only — minor

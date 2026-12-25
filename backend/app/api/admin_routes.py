@@ -218,6 +218,33 @@ def update_status(
     }
 
 
+@router.post("/update/check-online")
+def check_online_update(
+    user: Annotated[User, Depends(require_permission("update.manage"))],
+    session: SessionDep,
+) -> dict:
+    """Ask the desktop shell to check GitHub Releases for an update.
+
+    The web UI is served by this backend and has no Tauri IPC, so the
+    request is a flag file in the data directory that the shell polls;
+    the shell shows the native install prompt. One click in Settings,
+    one confirmation in the prompt, then download + install + restart.
+    """
+    flag = data_dir() / "update-check.request"
+    flag.parent.mkdir(parents=True, exist_ok=True)
+    flag.write_text("check\n", encoding="utf-8")
+    record_audit(
+        session,
+        user,
+        action="update.check",
+        entity_type="update",
+        entity_id=CURRENT_VERSION,
+        summary="Online update check requested",
+    )
+    session.commit()
+    return {"requested": True, "current_version": CURRENT_VERSION}
+
+
 @router.post("/update/verify")
 async def verify_update(
     file: Annotated[UploadFile, File()],
