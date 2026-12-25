@@ -12,7 +12,7 @@ def test_health_ok() -> None:
     assert response.json() == {
         "status": "ok",
         "service": "syftnex-hr-payroll-desktop",
-        "version": "0.1.3",
+        "version": "0.1.4",
     }
 
 

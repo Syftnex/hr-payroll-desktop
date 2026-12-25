@@ -115,7 +115,7 @@ export function SettingsPage({
         </TabPanel>
         {canUpdate ? (
           <TabPanel value="updates">
-            <Updates setConfirm={setConfirm} />
+            <Updates />
           </TabPanel>
         ) : null}
         <TabPanel value="appearance">

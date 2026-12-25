@@ -1,6 +1,6 @@
 [package]
 name = "syftnex-hr-payroll-desktop"
-version = "0.1.3"
+version = "0.1.4"
 description = "Syftnex HR Payroll shell"
 authors = ["Syftnex"]
 edition = "2021"
