@@ -538,6 +538,21 @@ fn start_backend(app: AppHandle) {
 /// "up to date" and errors; the startup check stays silent unless an
 /// update is available.
 fn check_for_update(app: AppHandle, manual: bool) {
+    // MSIX (Microsoft Store) installs update through the Store; the
+    // NSIS/AppImage updater must not run inside the package container.
+    if std::env::current_exe()
+        .map(|path| path.to_string_lossy().contains("\\WindowsApps\\"))
+        .unwrap_or(false)
+    {
+        if manual {
+            update_dialog(
+                &app,
+                "Updates for the Microsoft Store edition are delivered \
+                 through the Microsoft Store.",
+            );
+        }
+        return;
+    }
     tauri::async_runtime::spawn(async move {
         let updater = match app.updater() {
             Ok(updater) => updater,
