@@ -22,7 +22,7 @@ from app.services.audit import record_audit
 router = APIRouter(prefix="/api", tags=["core"])
 
 
-# FR-CMP-001: optional logo stored under data/files, included in backups,
+# optional logo stored under data/files, included in backups,
 # served only to the authenticated local user (loopback + Bearer token).
 LOGO_MAX_BYTES = 2_000_000
 _LOGO_TYPES = {

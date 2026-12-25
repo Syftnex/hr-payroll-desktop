@@ -1,5 +1,5 @@
-"""Administrator-only routes: local users (FR-AUTH-004) and signed
-manual updates (FR-UPD-001/002/003)."""
+"""Administrator-only routes: local users and signed
+manual updates."""
 
 import logging
 from typing import Annotated, Literal
@@ -263,7 +263,7 @@ async def apply_update(
     """Verify signature, verified backup, stage payload, migrate.
 
     On any failure after the backup, customer data is preserved and
-    the pre-update backup remains in data/backups (FR-UPD-003).
+    the pre-update backup remains in data/backups.
     Program-file replacement + restart is the shell/installer's step.
     """
     if confirm.lower() not in ("true", "1", "yes"):

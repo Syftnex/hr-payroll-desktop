@@ -1,4 +1,4 @@
-"""Health endpoint used by the desktop shell before loading the UI (FR-INS-004)."""
+"""Health endpoint used by the desktop shell before loading the UI."""
 
 from fastapi import APIRouter
 from pydantic import BaseModel

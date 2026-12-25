@@ -123,7 +123,7 @@ app.add_middleware(_RestoreLockMiddleware)
 
 
 def _init_db() -> None:
-    """Create documented data dirs (FR-INS-003) and tables.
+    """Create documented data dirs and tables.
 
     Alembic via `python -m app.migrate` (verified backup first) is the
     canonical upgrade path. Startup create_all + the additive column
@@ -131,8 +131,7 @@ def _init_db() -> None:
     but they are schema mutations, so when an existing database with
     data needs them (missing tables/columns or an older schema
     version), a verified pre-migration backup is taken first and
-    startup aborts without mutating if that backup fails
-    (FR-UPD-002 / standards: backup verified before migration). The
+    startup aborts without mutating if that backup fails. The
     same applies to encrypting legacy plaintext sensitive columns:
     a verified (data-key encrypted) backup precedes the in-place
     encryption, which is idempotent and transactional.
@@ -184,7 +183,7 @@ LOG_BACKUP_COUNT = 5
 
 
 def _setup_file_logging() -> None:
-    """Rotating application log at data/logs/app.log (FR-INS-003).
+    """Rotating application log at data/logs/app.log.
 
     Rotates at LOG_MAX_BYTES keeping LOG_BACKUP_COUNT old files, so
     the log cannot grow without bound. Log files are owner-only.

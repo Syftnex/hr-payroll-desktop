@@ -1,4 +1,4 @@
-"""Signed manual update packages (FR-UPD-001/002/003)."""
+"""Signed manual update packages."""
 
 import base64
 import binascii

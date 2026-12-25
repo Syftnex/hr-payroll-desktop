@@ -136,7 +136,7 @@ def get_payroll(
 
 
 class RecomputeIn(ApiModel):
-    # FR-PAY-006: divisor visible and editable before finalization.
+    # divisor visible and editable before finalization.
     unpaid_divisor_days: int | None = Field(default=None, ge=1, le=366)
     unpaid_leave_day_count: Literal["working", "calendar"] | None = None
 

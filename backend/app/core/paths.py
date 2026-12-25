@@ -1,4 +1,4 @@
-"""Local data paths (FR-INS-003)."""
+"""Local data paths."""
 
 from pathlib import Path
 

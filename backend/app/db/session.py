@@ -60,7 +60,7 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def get_session() -> Iterator[Session]:
-    """FastAPI dependency yielding a scoped session (standards: python)."""
+    """FastAPI dependency yielding a scoped session."""
     session = SessionLocal()
     try:
         yield session

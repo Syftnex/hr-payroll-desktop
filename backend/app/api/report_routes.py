@@ -88,7 +88,7 @@ def _report_data(
         ensure_permission(session, user, REPORT_PERMISSIONS[name])
         include_sensitive = can_view_sensitive_employee_fields(session, user)
     # Invalid filters are rejected, never silently ignored or treated
-    # as "match nothing" (standards: validate at entry).
+    # as "match nothing".
     if status and status not in _REPORT_STATUSES[name]:
         raise DomainError(
             422, "invalid_status", f"status is not valid for the {name} report"

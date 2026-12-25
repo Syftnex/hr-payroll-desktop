@@ -441,7 +441,7 @@ def replace_files_dir(
 
 
 def record_backup(session: Session, when: datetime | None = None) -> datetime:
-    """Remember a successful user backup (FR-DATA-003)."""
+    """Remember a successful user backup."""
     when = when or utcnow()
     row = session.get(AppMeta, LAST_BACKUP_KEY)
     if row is None:
@@ -478,7 +478,7 @@ class BackupConfig(TypedDict):
 
 
 def backup_status(session: Session, now: datetime | None = None) -> BackupStatus:
-    """Prompted/scheduled backup status (FR-DATA-003).
+    """Prompted/scheduled backup status.
 
     Due when backups are enabled and either never backed up or the
     configured interval (default 7 days) has elapsed.
@@ -592,7 +592,7 @@ def save_backup_to_destination(
     return target
 
 
-# FR-DATA-005: AES-256-GCM. Two key sources, same container zip
+# AES-256-GCM. Two key sources, same container zip
 # (encryption.json header + encrypted.bin ciphertext of the normal
 
 ENCRYPTION_MEMBER = "encryption.json"

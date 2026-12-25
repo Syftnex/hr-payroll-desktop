@@ -82,13 +82,13 @@ router = APIRouter(
 )
 
 
-# FR-DATA-002/003/004/005/007: full backup = database + data/files with
+# full backup = database + data/files with
 # manifest SHA-256 checksums; optional passphrase encryption
 
 
 @router.get("/backup/status", response_model=BackupStatusOut)
 def get_backup_status(user: UserDep, session: SessionDep) -> BackupStatus:
-    """Prompted/scheduled backup status for the frontend (FR-DATA-003)."""
+    """Prompted/scheduled backup status for the frontend."""
     return backup_status(session)
 
 
@@ -305,7 +305,7 @@ async def restore_backup(
         _manifest, db_bytes, files = verify_backup_bytes(raw)
     except BackupError as exc:
         raise DomainError(422, "invalid_backup", str(exc)) from exc
-    # Safety backup of current data first (FR-DATA-004).
+    # Safety backup of current data first.
     safety_path = safety_backup_path()
     try:
         safety_path = write_verified_backup(safety_path, session=session)

@@ -34,8 +34,7 @@ from app.services.permissions import effective_permissions, has_permission
 
 
 class ApiModel(BaseModel):
-    """Request body base: unknown fields are rejected, never ignored
-    (standards: allowlist request fields at entry)."""
+    """Request body base: unknown fields are rejected, never ignored."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -47,10 +46,10 @@ MAX_MINOR = 10**15
 
 
 # auto_error=False keeps the RFC 9457 401 contract; declaring the scheme
-# documents authentication in OpenAPI (standards: api-design).
+# documents authentication in OpenAPI.
 bearer_scheme = HTTPBearer(auto_error=False)
 
-# Session cookie (defence in depth vs. token theft): login/setup also
+# Session cookie : login/setup also
 # set the session token as an HttpOnly cookie so the frontend never has
 SESSION_COOKIE_NAME = "hrpayroll_session"
 SESSION_COOKIE_MAX_AGE = 7 * 24 * 60 * 60  # matches the 7-day token expiry
@@ -388,7 +387,7 @@ def can_view_sensitive_employee_fields(session: Session, user: User) -> bool:
     return has_permission(session, user.role, "employees.salary_view")
 
 
-# Bounded collection pagination (standards: bounded limit). Defaults
+# Bounded collection pagination. Defaults
 # stay generous for this local single-company app; the bound exists
 # so a collection response can never grow without limit.
 LimitParam = Annotated[int, Query(ge=1, le=1000)]

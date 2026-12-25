@@ -1,4 +1,4 @@
-"""Pure payroll calculation (no HTTP, no DB) — standards: payroll math pure."""
+"""Pure payroll calculation (no HTTP, no DB)."""
 
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal

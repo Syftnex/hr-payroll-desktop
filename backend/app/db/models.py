@@ -53,7 +53,7 @@ class Company(Base):
     working_days_json: Mapped[str] = mapped_column(Text, default="[1,2,3,4,5]")
     unpaid_divisor_days: Mapped[int] = mapped_column(Integer, default=30)
     auto_lock_minutes: Mapped[int] = mapped_column(Integer, default=15)
-    # FR-CMP-001: optional logo stored under data/files (relative path).
+    # optional logo stored under data/files (relative path).
     logo_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     logo_content_type: Mapped[str | None] = mapped_column(String(100), nullable=True)
     payroll_period: Mapped[str] = mapped_column(String(20), default="monthly")
@@ -263,7 +263,7 @@ class PayrollRun(Base):
     month: Mapped[str] = mapped_column(String(7), unique=True, index=True)
     status: Mapped[str] = mapped_column(String(20), default="draft")
     # Currency snapshot at run creation; later company currency changes
-    # must not rewrite finalized payroll records (FR-CMP-002).
+    # must not rewrite finalized payroll records.
     currency: Mapped[str] = mapped_column(String(10), default="PKR")
     unpaid_divisor_days: Mapped[int] = mapped_column(Integer, default=30)
     # Day-count mode snapshot from company settings at run creation.

@@ -1,4 +1,4 @@
-//! Syftnex HR & Payroll desktop shell (FR-INS-001..007).
+//! Syftnex HR & Payroll desktop shell.
 //!
 //! Lifecycle: single-instance -> spawn bundled Python backend sidecar
 //! (PyInstaller onefile, `binaries/hrpayroll-backend`) on a free loopback
@@ -561,7 +561,7 @@ fn quit_app(app: AppHandle) {
 pub fn run() {
     let app = tauri::Builder::default()
         // Single instance first: a second launch focuses the running app
-        // instead of starting a duplicate backend (FR-INS-005).
+        // instead of starting a duplicate backend.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main_window(app);
         }))

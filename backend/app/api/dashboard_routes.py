@@ -82,6 +82,6 @@ def dashboard(
             else None
         ),
         "setup_complete": company is not None,
-        # Prompted-backup signal for the frontend (FR-DATA-003).
+        # Prompted-backup signal for the frontend.
         **backup_status(session),
     }

@@ -177,7 +177,7 @@ export function useAppSession() {
     }
   }, [])
 
-  // Auto-lock after company-configured inactivity (FR-AUTH-003).
+  // Auto-lock after company-configured inactivity.
   const autoLockMinutes =
     phase.kind === 'app' ? phase.company.auto_lock_minutes : 0
   useEffect(() => {

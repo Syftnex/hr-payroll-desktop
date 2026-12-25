@@ -96,7 +96,7 @@ def setup_status(
 
 
 def _apply_data_dir_choice(chosen: str | None) -> dict:
-    """Validate/create the chosen data directory (FR-INS-002/003).
+    """Validate/create the chosen data directory.
 
     The running process already has its database open, so a choice
     different from the current data directory is persisted to the
