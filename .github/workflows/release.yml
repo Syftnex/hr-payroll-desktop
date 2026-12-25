@@ -151,7 +151,10 @@ jobs:
       # frontend and the PyInstaller sidecar, then Tauri bundles everything.
       - name: Build installers
         working-directory: desktop
-        run: npx tauri build --bundles ${{ matrix.bundles }}
+        shell: bash
+        run: |
+          rm -rf src-tauri/target/release/bundle
+          npx tauri build --bundles ${{ matrix.bundles }}
 
       - name: Upload installers
         uses: actions/upload-artifact@v4
@@ -178,11 +181,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           ls -R installers
-          files=$(find installers -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.deb' -o -name '*.AppImage' \))
-          if [ -z "$files" ]; then echo "::error::No installer files found"; exit 1; fi
+          mapfile -t files < <(find installers -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.deb' -o -name '*.AppImage' \))
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::No installer files found"; exit 1; fi
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" $files --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" $files --repo "$GITHUB_REPOSITORY" \
+            gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
               --title "HR Payroll $TAG" --generate-notes
           fi
