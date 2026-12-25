@@ -22,7 +22,12 @@ if (-not $Version) {
 if ($Version -notmatch '^\d+\.\d+\.\d+\.\d+$') { $Version = "$Version.0" }
 
 $releaseDir = Join-Path $desktopDir "src-tauri\target\release"
-$appExe = Join-Path $releaseDir "Syftnex HR Payroll.exe"
+# --no-bundle keeps the Cargo binary name; the bundle renames it to
+# the product name. Accept either.
+$appExe = @("Syftnex HR Payroll.exe", "syftnex-hr-payroll-desktop.exe") |
+    ForEach-Object { Join-Path $releaseDir $_ } |
+    Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $appExe) { $appExe = Join-Path $releaseDir "syftnex-hr-payroll-desktop.exe" }
 $sidecar = Join-Path $releaseDir "hrpayroll-backend.exe"
 if (-not (Test-Path $sidecar)) {
     $sidecar = Join-Path $desktopDir "src-tauri\binaries\hrpayroll-backend-x86_64-pc-windows-msvc.exe"
