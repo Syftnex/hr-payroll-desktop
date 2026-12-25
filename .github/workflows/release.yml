@@ -65,6 +65,7 @@ jobs:
             artifact: linux-installers
             artifact-paths: |
               desktop/src-tauri/target/release/bundle/deb/*.deb
+              desktop/src-tauri/target/release/bundle/deb/*.deb.sig
               desktop/src-tauri/target/release/bundle/appimage/*.AppImage
               desktop/src-tauri/target/release/bundle/appimage/*.AppImage.sig
           - os: windows-latest
@@ -258,16 +259,31 @@ jobs:
           import datetime, glob, json, os
           tag = os.environ["TAG"]
           base = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}"
+          # One entry per installer type: the updater looks up
+          # {os}-{arch}-{installer} first, so a .deb install must get the
+          # .deb, not the AppImage (that fails as an invalid format).
           platforms = {}
-          for pattern, platform in [("*.exe", "windows-x86_64"), ("*.AppImage", "linux-x86_64")]:
-              for path in glob.glob(f"installers/**/{pattern}", recursive=True):
-                  sig = path + ".sig"
-                  if os.path.exists(sig):
-                      platforms[platform] = {
-                          "signature": open(sig).read().strip(),
-                          "url": f"{base}/{os.path.basename(path)}",
-                      }
-          if len(platforms) != 2:
+          entries = [
+              ("*.exe", ["windows-x86_64", "windows-x86_64-nsis"]),
+              ("*.deb", ["linux-x86_64-deb"]),
+              ("*.AppImage", ["linux-x86_64-appimage", "linux-x86_64"]),
+          ]
+          for pattern, keys in entries:
+              paths = glob.glob(f"installers/**/{pattern}", recursive=True)
+              if len(paths) != 1:
+                  raise SystemExit(f"expected one {pattern}, found {paths}")
+              path = paths[0]
+              sig = path + ".sig"
+              if not os.path.exists(sig) or not open(sig).read().strip():
+                  raise SystemExit(f"updater signature missing: {sig}")
+              entry = {
+                  "signature": open(sig).read().strip(),
+                  "url": f"{base}/{os.path.basename(path)}",
+              }
+              for key in keys:
+                  platforms[key] = entry
+          expected = {key for _, keys in entries for key in keys}
+          if set(platforms) != expected:
               raise SystemExit(f"updater artifacts missing: {sorted(platforms)}")
           latest = {
               "version": tag.removeprefix("v"),
