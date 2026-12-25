@@ -7,6 +7,16 @@ built on Windows). FR audit: `docs/FR_AUDIT.md` (60/63 Done, 3 Partial);
 `@syftnex/ui@1.0.0` + `@syftnex/tokens@1.0.0` are installed** from local
 tarballs in `frontend/vendor/` (git-ignored; fetched from GitHub Packages).
 
+## Screenshots
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+![Employees](docs/screenshots/employees.png)
+
+![Payroll](docs/screenshots/payroll.png)
+
+![Dashboard dark theme](docs/screenshots/dashboard-dark.png)
+
 ## Stack
 
 - Backend: Python 3.11+ (developed on 3.12), FastAPI, SQLAlchemy 2, Alembic,
@@ -218,7 +228,7 @@ is provisioned.
 ## Licence
 
 HR Payroll is free to use under the proprietary **HR Payroll — Free Use
-Licence** in [`LICENSE`](LICENSE). In short: you may install and use it free
+Licence** in [`LICENSE.md`](LICENSE.md). In short: you may install and use it free
 of charge for your own business or personal payroll, but you may not sell,
 redistribute or modify it, remove the "Powered by Syftnex" notice, or
 circumvent the free edition's limits. The software is provided "as is",
