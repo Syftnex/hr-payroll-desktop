@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tableCsvExport } from '../../shared/tableExport'
 import {
   Alert,
   Avatar,
@@ -184,6 +185,7 @@ export function AuditLogPage() {
           <DataTable
             variant="listing"
             label="Audit log"
+            onExport={tableCsvExport('audit-log.csv')}
             data={data?.items ?? []}
             columns={columns}
             getRowId={(entry) => String(entry.id)}

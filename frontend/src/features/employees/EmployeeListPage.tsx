@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { tableCsvExport } from '../../shared/tableExport'
 import {
   Alert,
   Avatar,
@@ -75,6 +76,8 @@ export function EmployeeListPage({
   }
   // Quick filters gate the rows handed to DataTable, so the default
   // active-only view carries no active-filter chip or Filters count;
+  // archived rows stay reachable through the Status quick filter (and
+  // through Filters once All statuses is chosen).
   const visibleEmployees = (data?.items ?? []).filter(
     (employee) =>
       (status === 'all' || employee.status === status) &&
@@ -451,6 +454,7 @@ export function EmployeeListPage({
             <DataTable
               variant="listing"
               label="CSV import preview"
+              onExport={tableCsvExport('employee-import-preview.csv')}
               data={importPreview.rows}
               getRowId={(row) => row.id}
               emptyContent="The file has a header row but no employee rows."

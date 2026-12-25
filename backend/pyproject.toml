@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "syftnex-hr-payroll-backend"
-version = "0.1.2"
+version = "0.1.3"
 description = "Syftnex HR Payroll — local FastAPI backend (environment skeleton)"
 requires-python = ">=3.11"
 dependencies = [

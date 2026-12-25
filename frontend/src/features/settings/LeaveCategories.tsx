@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tableCsvExport } from '../../shared/tableExport'
 import {
   Button,
   Checkbox,
@@ -84,6 +85,7 @@ export function LeaveCategories({
         <DataTable
           variant="listing"
           label="Leave categories"
+          onExport={tableCsvExport('leave-categories.csv')}
           data={items}
           getRowId={(category) => String(category.id)}
           loading={categories.loading && !categories.data}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tableCsvExport } from '../../shared/tableExport'
 import {
   Button,
   DataTable,
@@ -121,6 +122,7 @@ export function Users({
         <DataTable
           variant="listing"
           label="Users"
+          onExport={tableCsvExport('users.csv')}
           data={items}
           getRowId={(target) => String(target.id)}
           loading={users.loading && !users.data}

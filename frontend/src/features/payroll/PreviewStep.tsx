@@ -17,6 +17,7 @@ import {
   StatusBadge,
   SummaryTable,
 } from '@syftnex/ui'
+import { tableCsvExport } from '../../shared/tableExport'
 import { monthLabel } from '../../services/api'
 import type { PayrollProcessState } from './usePayrollProcess'
 import { STEP_INPUTS, PayrollWarnings } from './payrollSteps'
@@ -84,6 +85,7 @@ export function PreviewStep({ ctx }: { ctx: PayrollProcessState }) {
       <DataTable
         variant="listing"
         label={`Payroll lines for ${monthLabel(run.month)}`}
+        onExport={tableCsvExport('payroll-lines.csv')}
         data={run.lines}
         getRowId={(line) => String(line.id)}
         emptyContent={

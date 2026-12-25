@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tableCsvExport } from '../../shared/tableExport'
 import {
   Alert,
   Button,
@@ -207,6 +208,7 @@ export function AttendancePage() {
           <DataTable
             variant="listing"
             label="Daily attendance"
+            onExport={tableCsvExport('daily-attendance.csv')}
             data={day.data?.items ?? []}
             getRowId={(item) => String(item.employee_id)}
             loading={day.loading && !day.data}
@@ -347,6 +349,7 @@ export function AttendancePage() {
           <DataTable
             variant="listing"
             label="Monthly attendance summary"
+            onExport={tableCsvExport('monthly-attendance.csv')}
             data={monthly.data?.items ?? []}
             getRowId={(item) => String(item.employee_id)}
             loading={monthly.loading && !monthly.data}
@@ -449,6 +452,7 @@ export function AttendancePage() {
             <DataTable
               variant="listing"
               label="Attendance corrections"
+              onExport={tableCsvExport('attendance-corrections.csv')}
               data={audit.data?.items ?? []}
               getRowId={(item) => String(item.id)}
               loading={audit.loading}

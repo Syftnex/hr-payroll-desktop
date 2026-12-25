@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tableCsvExport } from '../../shared/tableExport'
 import {
   Button,
   DataTable,
@@ -65,6 +66,7 @@ export function Holidays({
         <DataTable
           variant="listing"
           label="Public and company holidays"
+          onExport={tableCsvExport('holidays.csv')}
           data={items}
           getRowId={(holiday) => String(holiday.id)}
           loading={holidays.loading && !holidays.data}

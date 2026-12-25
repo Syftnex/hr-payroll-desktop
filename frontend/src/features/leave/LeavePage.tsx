@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tableCsvExport } from '../../shared/tableExport'
 import {
   Alert,
   Avatar,
@@ -155,6 +156,7 @@ export function LeavePage() {
       <DataTable
         variant="listing"
         label="Leave requests"
+        onExport={tableCsvExport('leave-requests.csv')}
         savedViewsKey={savedViewsKeyFor('leave-requests')}
         data={requests.data?.items ?? []}
         getRowId={(request) => String(request.id)}
@@ -287,6 +289,7 @@ export function LeavePage() {
           <DataTable
             variant="listing"
             label="Leave summary"
+            onExport={tableCsvExport('leave-summary.csv')}
             data={summary.data?.items ?? []}
             getRowId={(item) => `${item.employee_id}-${item.category_name}`}
             loading={summary.loading && !summary.data}
