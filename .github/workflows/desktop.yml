@@ -19,6 +19,7 @@ jobs:
             artifact: linux-installers
             artifact-paths: |
               desktop/src-tauri/target/release/bundle/deb/*.deb
+              desktop/src-tauri/target/release/bundle/deb/*.deb.sig
               desktop/src-tauri/target/release/bundle/appimage/*.AppImage
               desktop/src-tauri/target/release/bundle/appimage/*.AppImage.sig
           - os: windows-latest
