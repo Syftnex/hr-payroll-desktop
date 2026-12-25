@@ -28,7 +28,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -138,6 +138,8 @@ if (!existsSync(join(rootDir, 'frontend', 'dist', 'index.html'))) {
   throw new Error('frontend/dist/index.html missing after frontend build');
 }
 checkCspInlineScriptHashes();
+rmSync(join(desktopDir,'ui'),{recursive:true,force:true});
+cpSync(join(rootDir,'frontend','dist'),join(desktopDir,'ui'),{recursive:true});
 
 // 2. Sidecar --------------------------------------------------------------
 const triple = hostTriple();
