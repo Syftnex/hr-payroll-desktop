@@ -1,17 +1,5 @@
 name: Release installers
 
-# Tag push (v*) -> tests -> Windows + Linux installers -> GitHub Release.
-#   git tag v0.1.0 && git push origin v0.1.0
-#
-# Required repository secret:
-#   SYFTNEX_PACKAGES_TOKEN — classic PAT with read:packages, used to install
-#   the private @syftnex/ui + @syftnex/tokens packages from GitHub Packages.
-#   (Settings -> Secrets and variables -> Actions -> New repository secret)
-# The packages stay private; only the built installers are published.
-#
-# Code signing is NOT configured: Windows installers are unsigned and will
-# show a SmartScreen warning ("More info" -> "Run anyway").
-
 on:
   push:
     tags: ["v*"]
@@ -36,8 +24,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      # @syftnex/ui + @syftnex/tokens are file:vendor/*.tgz locally and the
-      # tarballs are git-ignored, so CI installs them from GitHub Packages.
       - name: Frontend dependencies (private @syftnex packages)
         working-directory: frontend
         env:
@@ -147,8 +133,6 @@ jobs:
         working-directory: desktop
         run: npm ci --no-audit --no-fund
 
-      # beforeBuildCommand (desktop/scripts/prepare.mjs) builds the React
-      # frontend and the PyInstaller sidecar, then Tauri bundles everything.
       - name: Build installers
         working-directory: desktop
         shell: bash
