@@ -1,17 +1,4 @@
-"""Additive schema compatibility for pre-existing local databases.
-
-Alembic (via ``python -m app.migrate``, which backs up first) is the
-canonical upgrade path. This shim only adds nullable/defaulted columns
-introduced after a database or backup was created, so restoring an
-older backup, or starting against an older database, does not crash
-the app. It never drops or rewrites existing data.
-
-``CURRENT_SCHEMA_VERSION`` is stamped into SQLite ``PRAGMA
-user_version`` and recorded in backup manifests. A backup whose schema
-version is newer than this build understands is refused on restore
-instead of being silently misread; older (including unstamped, 0)
-backups are accepted and brought forward additively.
-"""
+"""Additive schema compatibility for pre-existing local databases."""
 
 from sqlalchemy import inspect, text
 from sqlalchemy.engine import Engine
@@ -50,9 +37,6 @@ _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
 
 # Tables that must exist for the app to be usable. Newer optional
 # tables (notifications, audit_log, role_permissions, app_meta,
-# idempotency_keys) are recreated by create_all on restore/startup;
-# the tables below hold irreplaceable records (a backup without
-# ``users`` would lock the owner out permanently).
 REQUIRED_TABLES = frozenset(
     {
         "companies",

@@ -1,15 +1,4 @@
-"""In-app notifications: creation (fan-out per user) and derived events.
-
-Events: leave pending/approved/rejected, payroll draft ready/finalized/
-paid, backup due/scheduled, employee limit reached, attendance
-corrections. Fan-out is permission-scoped: only users holding the
-capability relevant to the event get a row (field-level authz — a
-user whose payroll access was revoked must not keep receiving payroll
-totals in notification bodies). Read/unread state is per user; the
-actor is included when they hold the capability, so on a
-single-admin desktop the activity is still visible. Callers commit,
-except the lazy backup-due check which commits what it creates.
-"""
+"""In-app notifications: creation (fan-out per user) and derived events."""
 
 import calendar
 

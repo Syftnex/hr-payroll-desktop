@@ -1,31 +1,5 @@
 #!/usr/bin/env node
-/**
- * Prepare everything `tauri build`/`tauri dev` needs, cross-platform:
- *   1. Build the React frontend (frontend/dist) unless SKIP_FRONTEND_BUILD=1.
- *   2. Build the Python backend sidecar with PyInstaller (onefile), unless
- *      SKIP_SIDECAR_BUILD=1 and a sidecar binary already exists.
- *   3. Copy the sidecar to src-tauri/binaries/hrpayroll-backend-<triple>[.exe]
- *      (the naming Tauri's externalBin expects).
- *
- * Python discovery: $HRPAYROLL_PYTHON, else backend/.venv, else python3/python.
- * PyInstaller is a packaging-only dep (not a backend runtime dependency),
- * pinned exactly in desktop/requirements-build.txt; it is installed into
- * that Python if missing or at a different version.
- *
- * Reproducibility guards, checked on every run:
- *   - frontend deps install with `npm ci` (lockfile-exact), never
- *     `npm install`;
- *   - the version single source is desktop/src-tauri/Cargo.toml
- *     (tauri.conf.json and desktop/package.json carry no version; Tauri
- *     falls back to Cargo.toml) and every other version carrier —
- *     backend/app/__init__.py, backend/pyproject.toml,
- *     frontend/package.json and frontend/package-lock.json — must
- *     match it exactly, or the build fails here;
- *   - every inline <script> in the built frontend/index.html must be
- *     hash-pinned in the tauri.conf.json CSP script-src (the CSP has no
- *     script 'unsafe-inline'; if the theme script changes, the build
- *     fails here instead of silently blocking it at runtime).
- */
+/** Build frontend and backend sidecar for Tauri. */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';

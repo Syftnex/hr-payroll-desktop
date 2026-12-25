@@ -1,15 +1,4 @@
-"""Optional demo seed. Never runs automatically.
-
-Usage: python -m app.seed_demo --confirm
-Creates setup (admin / demo-admin-password, plus operator /
-demo-operator-password) only if setup is incomplete, and seeds fictional
-demo data for screenshots: 18 employees (10 active, 8 archived) with
-salary structures, current-month attendance, leave requests, holidays,
-and previous-month (finalized, paid) + current-month (draft) payroll.
-All dates are relative to today so screenshots always look current.
-Refuses to add demo employees to an installation that already has
-employees. All names are fictional; emails use example.test.
-"""
+"""Optional demo seed. Never runs automatically."""
 
 import argparse
 import calendar

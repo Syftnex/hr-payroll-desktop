@@ -46,7 +46,6 @@ router = APIRouter(
 )
 
 
-# ---------------------------------------------------------------- reports
 
 REPORTS = {
     "employee-register",

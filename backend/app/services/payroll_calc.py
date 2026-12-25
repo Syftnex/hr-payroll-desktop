@@ -1,14 +1,4 @@
-"""Pure payroll calculation (no HTTP, no DB) — standards: payroll math pure.
-
-Rules:
-- gross = basic + earning components
-- unpaid absence deduction = round_half_up(basic / divisor_days * unpaid_days)
-  where unpaid_days counts absent days (1.0), approved unpaid-leave days (1.0)
-  and half days (0.5), de-duplicated by date by the caller.
-- deductions = deduction components + unpaid absence deduction
-- net = gross - deductions (may be negative; caller warns)
-All money is integer minor units.
-"""
+"""Pure payroll calculation (no HTTP, no DB) — standards: payroll math pure."""
 
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal

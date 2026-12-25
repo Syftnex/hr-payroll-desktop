@@ -1,10 +1,4 @@
-"""Employees, salary structures, attendance, leave.
-
-Aggregator: the route modules below own the endpoints; this module keeps
-the combined router (and the names other modules import) in one place.
-Route registration order matches the original single-module order:
-employees, then attendance, then leave.
-"""
+"""Employees, salary structures, attendance, leave."""
 
 from fastapi import APIRouter
 

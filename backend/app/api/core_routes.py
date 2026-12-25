@@ -1,21 +1,4 @@
-"""Core-area router aggregation (formerly an 825-line god module).
-
-The handlers now live in logical modules, split without behaviour
-change — same paths, methods, order, tags and auth dependencies:
-
-- ``setup_routes``: first-run setup and data-directory choice.
-- ``auth_routes``: login (persistent throttling), logout, me.
-- ``company_routes``: company profile/settings.
-- ``dashboard_routes``: dashboard summary.
-- ``settings_routes``: holidays and leave categories.
-- ``company_logo_routes``: company logo (registered last, as in
-  the original module).
-
-Shared pieces: input validators in ``core_common``, session-token
-issuing in ``app.services.sessions``. ``main`` keeps importing
-``router`` from here, so the composition root and the route table
-are unchanged.
-"""
+"""Core-area router aggregation."""
 
 from fastapi import APIRouter
 

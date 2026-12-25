@@ -1,14 +1,4 @@
-"""Roles & permissions matrix and the audit log.
-
-Access model (default-deny):
-- Viewing the matrix needs ``roles.view`` (both roles by default, so
-  an operator can see what their role may do); changing it needs
-  ``roles.manage``, a locked core administrator capability.
-- The audit log needs ``audit.view_all`` for every entry, or
-  ``audit.view_own`` (operator default) for only the caller's own
-  entries. Holding neither is a 403; own-scope can never be widened
-  by query parameters.
-"""
+"""Roles & permissions matrix and the audit log."""
 
 from datetime import date, timedelta
 from typing import Annotated, Any

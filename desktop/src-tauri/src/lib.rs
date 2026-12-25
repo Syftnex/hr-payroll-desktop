@@ -124,9 +124,6 @@ fn free_loopback_port() -> Result<u16, String> {
     drop(listener);
     // Race window: another local process could bind this port before the
     // sidecar does. That cannot spoof the UI — the health check requires
-    // the per-attempt nonce only the real sidecar was given (see
-    // health_ok) — and a bind failure makes the sidecar exit, so the
-    // start retry loop simply tries a fresh port.
     Ok(port)
 }
 

@@ -1,20 +1,4 @@
-"""Payroll-area router aggregation (formerly a ~1,575-line god module).
-
-The handlers now live in logical modules, split without behaviour
-change — same paths, methods, order, tags and auth dependencies:
-
-- ``payroll_run_routes``: aggregator for ``payroll_draft_routes``
-  (create/recompute/one-time) and ``payroll_finalize_routes``
-  (finalize/adjustments/payment); compute/lifecycle logic lives in
-  ``app.services.payroll_compute`` / ``payroll_lifecycle``.
-- ``payslip_routes``: payslip PDF for one payroll line.
-- ``report_routes``: CSV/PDF reports.
-- ``backup_routes``: backup/scheduled/restore/export bundle.
-
-``main`` keeps importing ``router`` from here, so the composition
-root and the route table are unchanged. Names re-exported below are
-the ones other code/tests referenced on the old module.
-"""
+"""Payroll-area router aggregation."""
 
 from fastapi import APIRouter
 

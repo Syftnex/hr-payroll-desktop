@@ -144,8 +144,6 @@ export function useAppSession() {
         }
         // Restore the session from the HttpOnly cookie (the
         // in-memory token does not survive a reload). A 401 simply
-        // means no live session — fall through to the login page;
-        // a transient failure must not sign the user out.
         try {
           const me = await api<{ user: User; company: Company }>('/auth/me')
           if (!cancelled) {

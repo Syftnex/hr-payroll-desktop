@@ -82,12 +82,8 @@ router = APIRouter(
 )
 
 
-# ---------------------------------------------------------------- backup
 # FR-DATA-002/003/004/005/007: full backup = database + data/files with
 # manifest SHA-256 checksums; optional passphrase encryption
-# (AES-256-GCM + scrypt, passphrase never stored); scheduled/prompted
-# config with optional external destination folder; restore validates
-# fully before touching current data and takes a safety backup first.
 
 
 @router.get("/backup/status", response_model=BackupStatusOut)
@@ -175,8 +171,6 @@ def create_backup(
         if destination:
             # The download is the user's explicit choice (plain zip
             # when no passphrase was given), but the automatic copy
-            # in the destination folder is always encrypted: with
-            # the passphrase when supplied, else the data key.
             if passphrase:
                 copy_payload, copy_name = payload, filename
             else:

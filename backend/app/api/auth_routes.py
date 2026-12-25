@@ -1,10 +1,4 @@
-"""Login, logout and current-user endpoints.
-
-Split out of the former ``core_routes`` module without behaviour
-change. Login throttling stays persistent
-(``app.services.login_throttle``): failures are database rows, so
-restarting the backend does not reset the lockout.
-"""
+"""Login, logout and current-user endpoints."""
 
 from typing import Annotated
 
@@ -44,8 +38,6 @@ _DUMMY_PASSWORD_HASH = hash_password("not-a-real-password")
 
 # Login throttling is persistent (app.services.login_throttle):
 # failures are database rows counted per username and globally over
-# a sliding window, so restarting the backend does not reset the
-# lockout and rotating usernames does not bypass it.
 
 
 @router.post("/auth/login", response_model=AuthOut)

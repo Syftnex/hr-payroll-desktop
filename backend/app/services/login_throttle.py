@@ -1,23 +1,4 @@
-"""Persistent login throttling (item 4).
-
-Failures are rows in ``login_attempts``, not process memory, so
-restarting the backend does not reset the lockout. Two limits apply
-over a sliding window:
-
-- per username: ``MAX_FAILURES_PER_USERNAME`` failures;
-- global: ``MAX_FAILURES_GLOBAL`` failures across all usernames, so
-  rotating usernames (or probing which exist) is also throttled.
-
-Expired rows are deleted on every login attempt (cleanup), keeping
-the table bounded by the window. Attempts made while throttled are
-not recorded, so the lockout cannot be extended indefinitely by
-continued probing. A successful sign-in clears that username's
-failures (the global count keeps other usernames' failures).
-
-Honest limit: someone with write access to the database file can
-delete these rows; throttling slows online guessing through the
-API, it is not a substitute for filesystem permissions/encryption.
-"""
+"""Persistent login throttling."""
 
 from datetime import datetime, timedelta
 from typing import cast

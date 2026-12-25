@@ -1,9 +1,4 @@
-"""Domain errors shared by the API layer and services.
-
-Moved verbatim from ``app.api.deps`` (which re-exports these names)
-so services can raise the same errors without importing the API
-layer. The exception handler in ``app.main`` is unchanged.
-"""
+"""Domain errors shared by the API layer and services."""
 
 
 class DomainError(Exception):

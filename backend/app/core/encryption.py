@@ -1,42 +1,4 @@
-"""Application-level encryption of sensitive columns + auto backups.
-
-Why not SQLCipher (evaluated, item 1): there is no SQLCipher driver
-in the locked environment, and shipping one means a new native
-binary wheel (``sqlcipher3``) inside the PyInstaller onefile sidecar
-for every target OS, replacing every raw ``sqlite3`` connection
-(backup verification, migration stamping, restore checks) with the
-SQLCipher DB-API, and reworking backup/restore/migration around an
-encrypted database file that plain SQLite tooling can no longer
-inspect. That packaging risk could not be verified for the Windows
-build from here. Instead, sensitive columns are encrypted with
-AES-256-GCM at the application layer (SQLAlchemy ``TypeDecorator``,
-see ``app.db.encrypted_types``) and automatic backups are encrypted
-whole with the same key. What this does and does not protect is
-documented honestly in docs/SECURITY.md — notably, non-sensitive
-columns (names, codes, dates, attendance) remain readable in the
-database file.
-
-Key management (one 32-byte data key per installation):
-
-1. ``HRPAYROLL_DATA_KEY`` environment variable, if set (operator
-   managed; base64 or hex).
-2. OS credential store via ``keyring`` when available (Windows
-   Credential Manager, macOS Keychain, Linux Secret Service). The
-   entry is named by a random key id kept in ``data/.key-id`` (not
-   secret) so several installations/data directories on one machine
-   do not share a key.
-3. Fallback: ``data/.data-key`` file, mode 0600 inside the 0700
-   data directory. This protects against a leaked database/backup
-   file on its own, not against theft of the whole data directory.
-
-Fail-closed rules: if a key id exists but the key cannot be found in
-the OS store and no key file exists, or a key file is malformed,
-``EncryptionKeyError`` is raised — a fresh key is never silently
-generated over existing encrypted data. Losing the key makes
-encrypted columns and automatic backups unrecoverable; the manual
-passphrase backup is the portable recovery path (its database copy
-is stored with columns decrypted, then passphrase-encrypted whole).
-"""
+"""Application-level encryption of sensitive columns + auto backups."""
 
 import base64
 import binascii

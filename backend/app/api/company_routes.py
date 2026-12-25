@@ -1,9 +1,4 @@
-"""Company profile/settings endpoints.
-
-Split out of the former ``core_routes`` module without behaviour
-change. The company logo endpoints live in ``company_logo_routes``
-so route registration order matches the original module.
-"""
+"""Company profile/settings endpoints."""
 
 from typing import Annotated, Literal
 

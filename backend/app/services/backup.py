@@ -1,23 +1,4 @@
-"""Full backup / verified restore helpers (FR-DATA-002/003/005/007, FR-UPD-002).
-
-A backup zip contains:
-  database.db      SQLite database snapshot
-  files/<...>      every uploaded file/document under data/files
-  manifest.json    {app, format_version, created_at, files: {name: sha256}}
-
-Restore validation is strict and happens before current data is touched:
-archive member names must be exactly database.db, manifest.json or
-files/<relative path> (no absolute paths, ``..``, backslashes, duplicates
-or symlinks), every member must be listed in the manifest with a matching
-SHA-256, and the database must pass SQLite integrity_check +
-foreign_key_check, contain every required table/column (including
-``users`` and ``companies``, each with at least one row, so a restore
-can never lock the owner out), and carry a schema version this build
-understands. Members are decompressed by streaming with hard caps on
-declared and actual sizes, so a crafted zip cannot expand unbounded
-in memory before limits apply. Backups made before files were
-included (database + manifest only) still restore.
-"""
+"""Full backup / verified restore helpers (FR-DATA-002/003/005/007, FR-UPD-002)."""
 
 import base64
 import hashlib
@@ -142,8 +123,6 @@ def make_backup_bytes(
         "schema_version": _db_schema_version(members["database.db"]),
         # Sensitive columns are decrypted in the backup copy so the
         # backup is portable; confidentiality comes from encrypting
-        # the whole backup (passphrase or data key). A plain .zip
-        # backup therefore contains readable sensitive data.
         "sensitive_columns": "plaintext-in-backup",
         "created_at": utcnow().isoformat() + "Z",
         "files": {
@@ -459,7 +438,6 @@ def replace_files_dir(
         shutil.rmtree(staging, ignore_errors=True)
 
 
-# ------------------------------------------------------- prompted backups
 
 
 def record_backup(session: Session, when: datetime | None = None) -> datetime:
@@ -522,12 +500,8 @@ def backup_status(session: Session, now: datetime | None = None) -> BackupStatus
     }
 
 
-# ------------------------------------------------- scheduled backup config
 # Stored in app_meta. The destination may be an external/removable
 # folder; when set, backups are also written there (verified). The
-# passphrase is never stored, so scheduled/destination copies are
-# encrypted with the installation data key instead (restorable on
-# this installation; use a passphrase backup for portability).
 
 CONFIG_INTERVAL_KEY = "backup_interval_days"
 CONFIG_DESTINATION_KEY = "backup_destination_dir"
@@ -618,17 +592,8 @@ def save_backup_to_destination(
     return target
 
 
-# ------------------------------------------------------- encrypted backup
 # FR-DATA-005: AES-256-GCM. Two key sources, same container zip
 # (encryption.json header + encrypted.bin ciphertext of the normal
-# backup zip):
-#   encrypted-backup-1     key from the user passphrase via scrypt;
-#                          passphrase never stored, portable.
-#   encrypted-backup-key-1 key is the installation data key (OS
-#                          credential store / 0600 key file); used
-#                          for automatic + scheduled backups, which
-#                          have no user present to type a passphrase.
-#                          Restorable where that data key is available.
 
 ENCRYPTION_MEMBER = "encryption.json"
 ENCRYPTED_MEMBER = "encrypted.bin"

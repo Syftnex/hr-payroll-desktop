@@ -52,16 +52,6 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 # Session cookie (defence in depth vs. token theft): login/setup also
 # set the session token as an HttpOnly cookie so the frontend never has
-# to persist it in web storage (XSS cannot read an HttpOnly cookie).
-# SameSite=Strict keeps cross-site requests from carrying it at all;
-# on top of that, cookie-authenticated mutations must send the custom
-# header below — a cross-site form/fetch cannot add custom headers
-# without a CORS preflight this loopback API never approves, so the
-# pair is the CSRF defence. Bearer auth is not ambient (the caller
-# sets the header explicitly), so it needs no CSRF header.
-# ``secure`` is deliberately False: the backend serves plain HTTP on
-# loopback only (127.0.0.1, enforced by the config validator), and a
-# Secure cookie would be dropped by some webviews on that origin.
 SESSION_COOKIE_NAME = "hrpayroll_session"
 SESSION_COOKIE_MAX_AGE = 7 * 24 * 60 * 60  # matches the 7-day token expiry
 CSRF_HEADER_NAME = "x-hrpayroll-request"
@@ -412,7 +402,6 @@ def paginate(stmt: Select[_SelectT], limit: int, offset: int) -> Select[_SelectT
     return stmt.limit(limit).offset(offset)
 
 
-# ------------------------------------------------------------ idempotency
 def idempotency_lookup(
     session: Session,
     user: User,

@@ -1,13 +1,4 @@
-"""Health endpoint used by the desktop shell before loading the UI (FR-INS-004).
-
-When the shell spawns the sidecar it passes a fresh per-attempt nonce via
-``HRPAYROLL_HEALTH_NONCE``; this endpoint echoes it back and the shell
-navigates only if the echo matches the nonce it generated. The shell never
-sends the nonce in the request, so a local process that wins the free-port
-race cannot learn and reflect it — it does not know the value. The nonce
-grants no API access; it only identifies this sidecar instance to the
-shell during startup. In development (nonce unset) the field is omitted.
-"""
+"""Health endpoint used by the desktop shell before loading the UI (FR-INS-004)."""
 
 from fastapi import APIRouter
 from pydantic import BaseModel

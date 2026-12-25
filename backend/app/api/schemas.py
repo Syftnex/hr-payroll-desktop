@@ -1,9 +1,4 @@
-"""Output schemas (response_model) for the main routes.
-
-Standards require validated output as well as input: these models are
-the wire contract, independent of the ORM, and FastAPI filters any
-field not declared here out of responses.
-"""
+"""Output schemas (response_model) for the main routes."""
 
 from pydantic import BaseModel
 

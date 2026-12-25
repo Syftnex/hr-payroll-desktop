@@ -1,9 +1,4 @@
-"""Payroll line computation: employment windows, unpaid days, lines.
-
-Split out of the former ``payroll_run_routes`` module without
-behaviour change; the route handlers in ``payroll_draft_routes``
-call ``compute_lines`` exactly as before.
-"""
+"""Payroll line computation: employment windows, unpaid days, lines."""
 
 from datetime import date, timedelta
 
@@ -202,8 +197,6 @@ def compute_lines(
         )
         # The absence daily rate comes from the full monthly basic,
         # not the pro-rated basic: scale unpaid days by the inverse
-        # pro-rata factor so basic/divisor*days is unchanged. The
-        # line still records the actual unpaid days.
         scaled_unpaid = (
             unpaid * month_days / employed_days
             if employed_days < month_days

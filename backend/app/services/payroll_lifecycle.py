@@ -1,11 +1,4 @@
-"""Payroll run lifecycle helpers: lookup, draft claim, snapshots.
-
-Split out of the former ``payroll_run_routes`` module without
-behaviour change. The atomic draft-mutation claim (one conditional
-UPDATE on status+version) and the payslip snapshot freeze are
-preserved exactly; finalize's atomic claim stays in
-``payroll_finalize_routes`` with its idempotency handling.
-"""
+"""Payroll run lifecycle helpers: lookup, draft claim, snapshots."""
 
 from typing import cast
 
@@ -38,7 +31,7 @@ def require_draft(run: PayrollRun) -> None:
 
 
 def claim_draft_mutation(session: Session, run: PayrollRun) -> None:
-    """Optimistically claim a draft mutation (item 5).
+    """Optimistically claim a draft mutation.
 
     One atomic conditional UPDATE bumps ``version`` only if the run
     is still a draft at the version this request read. A concurrent

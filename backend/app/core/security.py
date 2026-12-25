@@ -1,9 +1,4 @@
-"""Password hashing (PBKDF2-HMAC-SHA256, stdlib) and session tokens.
-
-No passlib/argon2 in the locked environment; hashlib.pbkdf2_hmac with a
-per-password salt and 600k iterations is the maintained stdlib option.
-Session tokens are random; only their SHA-256 hash is stored.
-"""
+"""Password hashing (PBKDF2-HMAC-SHA256, stdlib) and session tokens."""
 
 import hashlib
 import hmac

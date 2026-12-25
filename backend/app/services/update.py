@@ -1,25 +1,4 @@
-"""Signed manual update packages (FR-UPD-001/002/003).
-
-Package zip layout:
-  manifest.json   {"app": "syftnex-hr-payroll-desktop",
-                   "version": "x.y.z",
-                   "files": {"<payload path>": "<sha256>", ...},
-                   "release_notes": "..."} (optional)
-  manifest.sig    Ed25519 signature over the exact manifest.json bytes
-                  (raw 64 bytes, or base64 text)
-  <payload files> listed in the manifest
-
-The Ed25519 public key is configured by the release process via
-HRPAYROLL_UPDATE_PUBLIC_KEY (hex or base64, 32 bytes). No signing or
-public key is bundled in this repo; when no key is configured, update
-verification/application is refused rather than faked.
-
-Applying an update (admin route) verifies the signature and checksums,
-takes a verified pre-migration backup, stages payload files under
-data/updates/<version>/ and runs database migrations. Replacing the
-installed program files remains the desktop shell/installer's job;
-the API reports restart_required and never deletes customer data.
-"""
+"""Signed manual update packages (FR-UPD-001/002/003)."""
 
 import base64
 import binascii

@@ -198,7 +198,6 @@ def delete_user(
     return {"ok": True}
 
 
-# ---------------------------------------------------------- signed updates
 
 
 def _meta(session: Session, key: str) -> str | None:

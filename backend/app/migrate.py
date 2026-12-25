@@ -1,20 +1,4 @@
-"""Database migration entrypoint with verified pre-migration backup.
-
-FR-UPD-002/003: before any schema migration, create a full backup
-(database + data/files) under ``data/backups/`` and verify it
-(manifest SHA-256 + SQLite integrity check). If the backup cannot be
-created or verified, abort without running the migration. If the
-migration itself fails, report a recoverable error, keep the
-pre-migration backup, and never delete or reset customer data.
-
-Usage (from backend/):
-    .venv/bin/python -m app.migrate [--revision head]
-
-A fresh install (no database file yet) skips the backup step.
-Signed update packages are verified in app.services.update /
-POST /api/update/apply (FR-UPD-001), which reuses this backup +
-migration flow.
-"""
+"""Database migration entrypoint with verified pre-migration backup."""
 
 import argparse
 import sys

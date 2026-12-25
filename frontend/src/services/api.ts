@@ -1,18 +1,5 @@
 // API client for the local backend. Contract: docs/API_CONTRACT.md.
 // Base is same-origin /api (Vite proxy in dev, backend static serving in prod).
-//
-// Auth (HttpOnly cookie session): login/setup set the session token
-// as an HttpOnly SameSite=Strict cookie (path /api) and also return
-// it in the JSON body. The body token is held in memory only — never
-// in sessionStorage/localStorage, so XSS cannot read a persisted
-// credential — and sent as a Bearer header while the page lives.
-// On reload the memory copy is gone and the session is restored
-// from the cookie via GET /auth/me (requests send
-// `credentials: 'same-origin'`). Every request also carries the
-// X-HRPayroll-Request custom header: the backend requires it for
-// cookie-authenticated mutations (CSRF defence on top of
-// SameSite=Strict, since a cross-site request cannot add custom
-// headers without a CORS preflight this API never approves).
 
 // Legacy key from before cookie auth; purged so a token stored by an
 // older build does not linger in sessionStorage.
@@ -223,7 +210,6 @@ export function errorMessage(error: unknown): string {
   return 'Something went wrong. Please try again.'
 }
 
-// ---- Contract types -------------------------------------------------------
 
 export type UserRole = 'admin' | 'operator'
 
@@ -600,18 +586,8 @@ export interface ImportResult {
   errors: { row: number; error: string }[]
 }
 
-// ---- Runtime response validation ------------------------------------------
 //
 // The interfaces above are compile-time only; a malformed or changed
-// backend response must fail here with a clear ApiError instead of
-// crashing a page later on an undefined field. Every endpoint the app
-// calls has a shape check below (method + path pattern). Checks are
-// tolerant of extra fields and of null where an optional field is
-// absent, but required fields must be present with the right type.
-// Action endpoints whose result the UI ignores only require a JSON
-// object. An endpoint with no registered check also only requires a
-// JSON object — register a check here when adding a new call whose
-// fields the UI reads.
 
 type Check = (value: unknown) => boolean
 
@@ -1161,7 +1137,6 @@ export function parseApiResponse<T>(
   return data as T
 }
 
-// ---- Formatting -----------------------------------------------------------
 
 /** Money is integer minor units (paisa). Render in the company currency.
  * Formatting/parsing below use integer/string arithmetic only — minor

@@ -167,12 +167,6 @@ export function App() {
 
   // Single-company desktop: the switcher shows the company card from the
   // baseline; selecting it is a no-op and managing goes to Settings.
-  // Clicking it opens the switcher dialog (docs/api.md: the optional
-  // `dialog` object with intro/footerTitle/footer slots); the sidebar
-  // layout picker lives in that dialog footer — not in the sidebar
-  // footer — and also in Settings > Appearance. Both pickers pass the
-  // same value as the shell variant; persistence stays host-owned in
-  // localStorage (changeShellVariant above).
   const switcherOptions = [{ id: String(company.id), name: company.name }]
   const switcherManageAction = {
     label: 'Company settings',

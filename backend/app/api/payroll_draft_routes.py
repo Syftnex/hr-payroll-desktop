@@ -1,11 +1,4 @@
-"""Payroll draft endpoints: list, create, recompute, one-time items.
-
-Split out of the former ``payroll_run_routes`` module without
-behaviour change — same paths, methods, order, tags and auth
-dependencies. Line computation lives in
-``app.services.payroll_compute``; the atomic draft-mutation claim
-in ``app.services.payroll_lifecycle``.
-"""
+"""Payroll draft endpoints: list, create, recompute, one-time items."""
 
 from datetime import date
 from typing import Annotated, Literal

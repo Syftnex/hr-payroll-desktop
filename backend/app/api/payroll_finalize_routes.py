@@ -1,11 +1,4 @@
-"""Payroll finalize, adjustments and payment-marking endpoints.
-
-Split out of the former ``payroll_run_routes`` module without
-behaviour change. Finalize keeps its atomic claim: exactly one
-concurrent request moves the run draft -> finalized at the version
-it read, in the same transaction as the payslip snapshot,
-notification, audit row and idempotency record.
-"""
+"""Payroll finalize, adjustments and payment-marking endpoints."""
 
 from datetime import date
 from typing import Annotated, Literal, cast
@@ -83,9 +76,6 @@ def finalize_payroll(
         )
     # Atomic finalize claim: exactly one concurrent request can move
     # the run draft -> finalized at the version it read. The loser
-    # gets 409 (or the stored idempotent response) and writes no
-    # notification/audit/snapshot. Snapshots below are in the same
-    # transaction, so a failure after the claim rolls it back.
     expected_version = run.version or 0
     claim_statement = (
         update(PayrollRun)

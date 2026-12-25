@@ -1,23 +1,4 @@
-"""Role permission catalog and effective-permission resolution.
-
-Two roles exist (``admin`` and ``operator``). Every capability below
-maps to a real backend authorization check — there are no display-only
-rows. Defaults preserve the historical behaviour (administrator:
-everything; operator: day-to-day records and payroll preparation, no
-configuration, finalization, backup, or user management). Stored
-overrides (``role_permissions``) replace a default for that role.
-
-Default-deny: an unknown role or an unknown capability is never
-granted, and locked cells cannot be changed through the API:
-
-- Core administrator cells are locked on, so an admin cannot remove
-  the access needed to recover the installation (user/role
-  management, audit-all, backup restore, updates).
-- The same escalation/destructive capabilities are locked off for the
-  operator role and cannot be granted to it (granting user or role
-  management would let an operator mint an administrator; restore and
-  update replace data/program files).
-"""
+"""Role permission catalog and effective-permission resolution."""
 
 from dataclasses import dataclass
 

@@ -75,8 +75,6 @@ export function EmployeeListPage({
   }
   // Quick filters gate the rows handed to DataTable, so the default
   // active-only view carries no active-filter chip or Filters count;
-  // archived rows stay reachable through the Status quick filter (and
-  // through Filters once All statuses is chosen).
   const visibleEmployees = (data?.items ?? []).filter(
     (employee) =>
       (status === 'all' || employee.status === status) &&

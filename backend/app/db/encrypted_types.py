@@ -1,23 +1,4 @@
-"""Transparent AES-256-GCM column encryption (item 1).
-
-``EncryptedText``/``EncryptedInt`` are SQLAlchemy ``TypeDecorator``s:
-application code reads/writes plain ``str``/``int``; the database
-stores ``enc:v1:<base64url(nonce||ciphertext)>`` with
-``table.column`` as additional authenticated data.
-
-Legacy plaintext tolerance: values without the ``enc:v1:`` prefix
-(pre-encryption databases, databases inside passphrase backups) are
-returned as-is on read, so ``encrypt_plaintext_columns`` can migrate
-them in place and a restored backup can be re-encrypted under the
-local key. Writes always encrypt.
-
-Storage type is TEXT. Existing databases keep their declared column
-types (VARCHAR(n)/INTEGER): SQLite type affinity stores the
-ciphertext text losslessly in both, and the ``>= 0`` check
-constraints on salary amounts still hold because TEXT sorts above
-INTEGER in SQLite comparisons. No table-rebuild migration is needed;
-fresh databases get TEXT columns from the models.
-"""
+"""Transparent AES-256-GCM column encryption."""
 
 from typing import Any
 
@@ -29,8 +10,6 @@ from app.core.encryption import decrypt_text, encrypt_text, is_encrypted
 
 # table -> {column: "text"|"int"} — every column stored encrypted.
 # Salary/payroll amounts, CNIC, bank details and contact details.
-# Names, codes, departments, dates and statuses stay plaintext so
-# search/sorting/reporting keep working (see docs/SECURITY.md).
 SENSITIVE_COLUMNS: dict[str, dict[str, str]] = {
     "companies": {"address": "text", "phone": "text", "email": "text"},
     "employees": {

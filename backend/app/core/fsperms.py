@@ -1,19 +1,4 @@
-"""Restrictive filesystem permissions for customer data (item 6).
-
-POSIX (Linux/macOS): data directories are ``0700`` and data files
-``0600``; a process umask of ``077`` is set at startup so files
-SQLite/the logger create themselves (database, ``-wal``/``-shm``,
-rotated logs) are private from birth.
-
-Windows has no POSIX modes. The equivalent is an ACL granting only
-the current user access, applied with ``icacls`` (inheritance
-removed). That path is best-effort and guarded: if ``icacls`` is
-missing/fails, or the username cannot be determined safely, a
-warning is logged and ``False`` returned instead of crashing the
-app — the data directory then keeps whatever ACL it inherited
-(typically the per-user profile ACL). This path cannot be exercised
-on the Linux build/test machine; see docs/SECURITY.md.
-"""
+"""Restrictive filesystem permissions for customer data."""
 
 import getpass
 import logging

@@ -1,15 +1,4 @@
-"""Local data paths (FR-INS-003).
-
-Layout under the configured data directory (default ``./data``, set by
-``HRPAYROLL_DATA_DIR``; never a temporary installation folder):
-
-    data/
-      hr_payroll.db   SQLite database (path from HRPAYROLL_DATABASE_URL)
-      files/          uploaded files/documents (e.g. company logo)
-      backups/        safety + pre-migration backups created by the app
-      logs/           application log file (app.log)
-      updates/        staged signed-update payloads
-"""
+"""Local data paths (FR-INS-003)."""
 
 from pathlib import Path
 

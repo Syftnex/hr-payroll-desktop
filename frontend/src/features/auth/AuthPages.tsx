@@ -330,8 +330,6 @@ export function SetupWizard({
 
   // Full-page FormPage composition per step (FormField + PageSection +
   // Grid, footer Back/Continue) instead of the narrow auth card, so the
-  // stepper labels and two-column fields have room. No custom CSS,
-  // className or style: AppHeader + PageContainer + FormPage only.
   return (
     <>
       {/* leading, not brand: the header brand slot is hidden on desktop */}
