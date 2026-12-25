@@ -19,9 +19,7 @@ the Syftnex website and any services You engage Syftnex for. For the
 Software itself, if there is any conflict between this Licence and the
 Terms, this Licence controls.
 
---------------------------------------------------------------------------------
 ## 1. Licence Grant
---------------------------------------------------------------------------------
 
 Subject to this Licence, Syftnex grants You a free, non-exclusive,
 non-transferable, revocable licence to download, install and use the
@@ -34,9 +32,7 @@ Licence does not grant any right to the full Syftnex HR & Payroll product,
 hosted services, support, maintenance or updates, which are offered
 separately at https://syftnex.com/product/hr-payroll/
 
---------------------------------------------------------------------------------
 ## 2. Restrictions
---------------------------------------------------------------------------------
 
 You must not, and must not permit any third party to:
 
@@ -74,9 +70,7 @@ You must not, and must not permit any third party to:
 (h) use the Software in any way that infringes the rights of any person or
     breaks any applicable law.
 
---------------------------------------------------------------------------------
 ## 3. Ownership And Intellectual Property
---------------------------------------------------------------------------------
 
 The Software is licensed, not sold. Syftnex and its licensors own all
 rights, title and interest in and to the Software, including all copyright,
@@ -94,9 +88,7 @@ under clause 1; no separate or standalone rights are granted.
 Any feedback or suggestions You provide about the Software may be used by
 Syftnex without restriction or compensation to You.
 
---------------------------------------------------------------------------------
 ## 4. Your Data
---------------------------------------------------------------------------------
 
 Data You enter into the Software ("Your Data") remains Yours. The Software
 is designed to run locally on Your computer, and this Licence does not give
@@ -107,9 +99,7 @@ lawful collection and processing, employee privacy and consent, security of
 the computers it is stored on, and making and testing backups. Syftnex has
 no obligation to recover lost data.
 
---------------------------------------------------------------------------------
-5. THIRD-PARTY COMPONENTS
---------------------------------------------------------------------------------
+## 5. Third-Party Components
 
 The Software includes third-party components that are licensed under their
 own terms, which prevail over this Licence for those components. These
@@ -125,9 +115,7 @@ include, among others:
   (for example MIT, Apache-2.0, BSD or similar). Nothing in this Licence
   limits Your rights under those licences.
 
---------------------------------------------------------------------------------
 ## 6. No Warranty
---------------------------------------------------------------------------------
 
 THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF
 ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
@@ -141,9 +129,7 @@ will meet Your legal or regulatory obligations. You are responsible for
 verifying all calculations, deductions, filings and payments before relying
 on them.
 
---------------------------------------------------------------------------------
 ## 7. Limitation Of Liability
---------------------------------------------------------------------------------
 
 TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT WILL SYFTNEX OR ITS
 LICENSORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR
@@ -164,9 +150,7 @@ Syftnex would not make the Software available free of charge without them.
 Nothing in this Licence limits liability that cannot be limited under
 applicable law.
 
---------------------------------------------------------------------------------
 ## 8. Indemnification
---------------------------------------------------------------------------------
 
 You agree to indemnify, defend and hold harmless Syftnex and its officers,
 directors, employees and contractors from and against any claims, damages,
@@ -178,9 +162,7 @@ Software that infringe any third-party intellectual-property rights; or
 (d) Your business operations, products or services, including payroll
 payments and statutory filings You make in reliance on the Software.
 
---------------------------------------------------------------------------------
 ## 9. Termination
---------------------------------------------------------------------------------
 
 This Licence terminates automatically, without notice, if You breach any
 of its terms. Syftnex may also terminate this Licence on written notice if
@@ -188,12 +170,9 @@ You use the Software in a way that harms Syftnex or third parties.
 
 On termination, You must stop using the Software and delete or destroy all
 copies in Your possession or control, except that You may retain copies of
-Your Data and records You are legally required to keep. Clauses 3, 4, 5, 6,
-7, 8, 10 and 11 survive termination.
+Your Data and records You are legally required to keep. Clauses 3, 4, 5, 6, 7, 8 and 10 survive termination.
 
---------------------------------------------------------------------------------
 ## 10. General
---------------------------------------------------------------------------------
 
 This Licence, together with the Terms referenced above, is the entire
 agreement between You and Syftnex for the Software under the free edition
@@ -216,9 +195,7 @@ Syftnex may update this Licence for future versions of the Software. The
 version of the Licence supplied with Your copy of the Software applies to
 that copy.
 
---------------------------------------------------------------------------------
 CONTACT
---------------------------------------------------------------------------------
 
 Syftnex — https://syftnex.com
 Terms of Service — https://syftnex.com/terms-of-service/
