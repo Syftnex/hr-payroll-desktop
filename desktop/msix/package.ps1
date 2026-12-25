@@ -55,6 +55,7 @@ $manifest = $manifest.Replace("__VERSION__", $Version)
 Set-Content (Join-Path $layout "AppxManifest.xml") $manifest -Encoding UTF8
 
 $sdkBin = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Directory |
+    Where-Object { $_.Name -match '^10\.' } |
     Sort-Object Name -Descending | Select-Object -First 1
 $makeappx = Join-Path $sdkBin.FullName "x64\makeappx.exe"
 $outDir = Join-Path $desktopDir "msix\output"
