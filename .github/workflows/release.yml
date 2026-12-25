@@ -180,7 +180,7 @@ jobs:
           import glob, os, re
           for path in glob.glob("installers/**/*", recursive=True):
               if os.path.isfile(path):
-                  renamed = re.sub(r"_\d+\.\d+\.\d+", "", path)
+                  renamed = re.sub(r"_\d+\.\d+\.\d+", "", path).replace(" ", ".")
                   if renamed != path:
                       os.rename(path, renamed)
                       print("renamed", path, "->", renamed)
