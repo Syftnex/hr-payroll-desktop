@@ -90,6 +90,15 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then PY=backend/.venv/Scripts/python.exe; else PY=backend/.venv/bin/python; fi
           "$PY" -m pip install -e backend -r desktop/requirements-build.txt
 
+      # Locally compiled bootloader; stock onefile bootloaders draw
+      # heuristic antivirus flags on the unsigned Windows build.
+      - name: Compile PyInstaller bootloader (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PYINSTALLER_COMPILE_BOOTLOADER=1
+          backend/.venv/Scripts/python.exe -m pip install --force-reinstall --no-deps --no-cache-dir --no-binary pyinstaller pyinstaller==6.22.3
+
       - name: Desktop shell dependencies
         working-directory: desktop
         run: npm ci --no-audit --no-fund
