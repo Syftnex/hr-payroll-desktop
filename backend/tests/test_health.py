@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from app import __version__
 from app.core.config import Settings
 from app.main import app
 
@@ -12,7 +13,7 @@ def test_health_ok() -> None:
     assert response.json() == {
         "status": "ok",
         "service": "syftnex-hr-payroll-desktop",
-        "version": "0.1.6",
+        "version": __version__,
     }
 
 
