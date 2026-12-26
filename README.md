@@ -4,7 +4,7 @@ Free HR Payroll desktop app for businesses — employees, attendance, leave,
 payroll and payslips on a single computer. It works offline and your data
 stays on your computer.
 
-**Latest release: v0.1.7** ·
+**Latest release: v0.1.8** ·
 [All releases](https://github.com/Syftnex/hr-payroll-desktop/releases) ·
 [Syftnex HR & Payroll](https://syftnex.com/product/hr-payroll/)
 
