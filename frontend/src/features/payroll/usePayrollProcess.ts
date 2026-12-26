@@ -212,6 +212,10 @@ export function usePayrollProcess({
           throw new Error(
             'No employees in this run. Check active employees have salary structures, then recompute from Inputs.',
           )
+        if (isDraft && run.outdated)
+          throw new Error(
+            'Attendance, leave or salary changed after this draft was generated. Recompute the draft and review it before finalizing.',
+          )
         if (isDraft && run.warnings.length > 0 && !warningsAck)
           throw new Error(
             'Review the warnings and tick the acknowledgement before finalizing.',
@@ -230,7 +234,7 @@ export function usePayrollProcess({
             )
           await api(`/payroll/${run.id}/finalize`, {
             method: 'POST',
-            body: { confirm: true, warnings_acknowledged: true },
+            body: { confirm: true, warnings_acknowledged: warningsAck },
           })
           await refreshRun(run.id)
           toast.success(`Payroll for ${monthLabel(run.month)} finalized.`)
@@ -264,6 +268,7 @@ export function usePayrollProcess({
         method: 'POST',
         body: { unpaid_divisor_days: parseDivisor() },
       })
+      setWarningsAck(false)
       await refreshRun(run.id)
       toast.success(
         'Draft recomputed from current salary, attendance and leave.',
@@ -292,6 +297,7 @@ export function usePayrollProcess({
         amount_minor: Math.abs(amountMinor),
       },
     })
+    setWarningsAck(false)
     toast.success(`One-time ${oneTimeKind} added for ${line.employee_name}.`)
     setOneTimeDescription('')
     setOneTimeAmount('')

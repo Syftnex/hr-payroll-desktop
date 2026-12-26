@@ -1,5 +1,7 @@
 """Payroll line computation: employment windows, unpaid days, lines."""
 
+import hashlib
+import json
 from datetime import date, timedelta
 
 from sqlalchemy import select
@@ -54,6 +56,54 @@ def employment_window(
     return first, last
 
 
+def _leave_weights(
+    session: Session,
+    employee_id: int,
+    start: date,
+    end: date,
+    *,
+    paid: bool,
+    mode: str,
+    working_days: set[int],
+    employed: tuple[date, date],
+) -> dict[date, float]:
+    """Approved paid/unpaid leave weight per date inside employment."""
+    first, last = employed
+    category_ids = session.scalars(
+        select(LeaveCategory.id).where(LeaveCategory.is_paid.is_(paid))
+    ).all()
+    if not category_ids:
+        return {}
+    requests = session.scalars(
+        select(LeaveRequest).where(
+            LeaveRequest.employee_id == employee_id,
+            LeaveRequest.status == "approved",
+            LeaveRequest.category_id.in_(category_ids),
+            LeaveRequest.start_date < end,
+            LeaveRequest.end_date >= start,
+        )
+    ).all()
+    if not requests:
+        return {}
+    holidays = {
+        row.date
+        for row in session.scalars(
+            select(Holiday).where(
+                Holiday.date >= min(r.start_date for r in requests),
+                Holiday.date <= max(r.end_date for r in requests),
+            )
+        ).all()
+    }
+    weights: dict[date, float] = {}
+    for req in requests:
+        for day, weight in leave_day_weights(
+            req.start_date, req.end_date, req.days, mode, working_days, holidays
+        ).items():
+            if first <= day <= last:
+                weights[day] = max(weights.get(day, 0.0), weight)
+    return weights
+
+
 def unpaid_days(
     session: Session,
     employee_id: int,
@@ -69,9 +119,11 @@ def unpaid_days(
     Attendance absent = 1.0 and half_day = 0.5 on the recorded date;
     approved unpaid leave uses the shared day-count helper (company
     working/calendar setting, fractional days proportional), so it
-    agrees with leave creation. Only dates inside the employment
-    window count — absence before joining or after archiving cannot
-    deduct from a pro-rated month.
+    agrees with leave creation. Approved *paid* leave cancels the
+    attendance deduction for the same date: an absent mark on a paid
+    leave day must never deduct salary (the conflict itself is
+    reported separately and blocks finalization until resolved).
+    Only dates inside the employment window count.
     """
     first, last = employed
     weights: dict[date, float] = {}
@@ -86,42 +138,143 @@ def unpaid_days(
             weights[row.date] = max(weights.get(row.date, 0.0), 1.0)
         elif row.status == "half_day":
             weights[row.date] = max(weights.get(row.date, 0.0), 0.5)
-    unpaid_category_ids = session.scalars(
-        select(LeaveCategory.id).where(LeaveCategory.is_paid.is_(False))
-    ).all()
-    if unpaid_category_ids:
-        requests = session.scalars(
-            select(LeaveRequest).where(
-                LeaveRequest.employee_id == employee_id,
-                LeaveRequest.status == "approved",
-                LeaveRequest.category_id.in_(unpaid_category_ids),
-                LeaveRequest.start_date < end,
-                LeaveRequest.end_date >= start,
-            )
-        ).all()
-        holidays = set()
-        if requests:
-            holidays = {
-                row.date
-                for row in session.scalars(
-                    select(Holiday).where(
-                        Holiday.date >= min(r.start_date for r in requests),
-                        Holiday.date <= max(r.end_date for r in requests),
-                    )
-                ).all()
-            }
-        for req in requests:
-            for day, weight in leave_day_weights(
-                req.start_date,
-                req.end_date,
-                req.days,
-                mode,
-                working_days,
-                holidays,
-            ).items():
-                if first <= day <= last:
-                    weights[day] = max(weights.get(day, 0.0), weight)
+    for day, weight in _leave_weights(
+        session, employee_id, start, end, paid=False, mode=mode,
+        working_days=working_days, employed=employed,
+    ).items():
+        weights[day] = max(weights.get(day, 0.0), weight)
+    for day, weight in _leave_weights(
+        session, employee_id, start, end, paid=True, mode=mode,
+        working_days=working_days, employed=employed,
+    ).items():
+        if day in weights:
+            weights[day] = max(0.0, weights[day] - weight)
     return round(sum(weights.values()), 6)
+
+
+def paid_leave_conflicts(session: Session, run: PayrollRun) -> list[str]:
+    """Absent/half-day marks that fall on approved paid leave.
+
+    Such a conflict must be resolved (fix the attendance mark or the
+    leave) before the run can be finalized; the draft itself already
+    treats the day as paid leave and does not deduct for it.
+    """
+    start, end = month_bounds(run.month)
+    company = require_company(session)
+    conflicts: list[str] = []
+    employees = session.scalars(
+        select(Employee).order_by(Employee.name, Employee.id)
+    ).all()
+    for emp in employees:
+        window = employment_window(emp, start, end)
+        if window is None:
+            continue
+        paid = _leave_weights(
+            session, emp.id, start, end, paid=True,
+            mode=run.unpaid_leave_day_count,
+            working_days=set(company.working_days), employed=window,
+        )
+        if not paid:
+            continue
+        for row in session.scalars(
+            select(Attendance)
+            .where(
+                Attendance.employee_id == emp.id,
+                Attendance.date >= window[0],
+                Attendance.date <= window[1],
+                Attendance.status.in_(["absent", "half_day"]),
+            )
+            .order_by(Attendance.date)
+        ).all():
+            if paid.get(row.date, 0.0) > 0:
+                conflicts.append(
+                    f"Attendance conflict for {emp.name} ({emp.code}) on "
+                    f"{row.date.isoformat()}: marked {row.status} but "
+                    "approved paid leave covers this day. Fix the "
+                    "attendance mark or the leave, then recompute."
+                )
+    return conflicts
+
+
+def inputs_fingerprint(session: Session, run: PayrollRun) -> str:
+    """Hash of every input the draft lines are computed from.
+
+    Stored on the run at create/recompute and re-checked at
+    finalize: any attendance, leave, salary, employee or settings
+    change in between makes the draft outdated and blocks
+    finalization until it is recomputed.
+    """
+    start, end = month_bounds(run.month)
+    company = require_company(session)
+    employees = []
+    for emp in session.scalars(
+        select(Employee).order_by(Employee.id)
+    ).all():
+        structure = session.scalar(
+            select(SalaryStructure).where(SalaryStructure.employee_id == emp.id)
+        )
+        employees.append([
+            emp.id, emp.code, emp.name, emp.status,
+            emp.joining_date.isoformat() if emp.joining_date else None,
+            emp.archived_date.isoformat() if emp.archived_date else None,
+            structure.basic_minor if structure else None,
+            sorted(
+                [c.name, c.kind, c.amount_minor]
+                for c in (structure.components if structure else [])
+            ),
+        ])
+    attendance = [
+        [row.employee_id, row.date.isoformat(), row.status]
+        for row in session.scalars(
+            select(Attendance)
+            .where(Attendance.date >= start, Attendance.date < end)
+            .order_by(Attendance.employee_id, Attendance.date, Attendance.id)
+        ).all()
+    ]
+    categories = {
+        row.id: row.is_paid
+        for row in session.scalars(select(LeaveCategory)).all()
+    }
+    leave = [
+        [
+            row.employee_id, row.category_id, categories.get(row.category_id),
+            row.start_date.isoformat(), row.end_date.isoformat(),
+            row.days, row.status,
+        ]
+        for row in session.scalars(
+            select(LeaveRequest)
+            .where(LeaveRequest.start_date < end, LeaveRequest.end_date >= start)
+            .order_by(LeaveRequest.id)
+        ).all()
+    ]
+    holidays = [
+        row.date.isoformat()
+        for row in session.scalars(
+            select(Holiday)
+            .where(Holiday.date >= start, Holiday.date < end)
+            .order_by(Holiday.date)
+        ).all()
+    ]
+    payload = {
+        "month": run.month,
+        "unpaid_divisor_days": run.unpaid_divisor_days,
+        "unpaid_leave_day_count": run.unpaid_leave_day_count,
+        "working_days": sorted(company.working_days),
+        "employees": employees,
+        "attendance": attendance,
+        "leave": leave,
+        "holidays": holidays,
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, default=str).encode()
+    ).hexdigest()
+
+
+def draft_outdated(session: Session, run: PayrollRun) -> bool:
+    return (
+        run.status == "draft"
+        and run.inputs_fingerprint != inputs_fingerprint(session, run)
+    )
 
 
 def compute_lines(
@@ -148,6 +301,7 @@ def compute_lines(
     if not employed:
         warnings.append("No employees were employed in this payroll month.")
     employed_ids = {emp.id for emp, _window in employed}
+    warnings.extend(paid_leave_conflicts(session, run))
     pending = session.scalars(
         select(LeaveRequest).where(
             LeaveRequest.status == "pending",

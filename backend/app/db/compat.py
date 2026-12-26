@@ -3,7 +3,7 @@
 from sqlalchemy import inspect, text
 from sqlalchemy.engine import Engine
 
-CURRENT_SCHEMA_VERSION = 6
+CURRENT_SCHEMA_VERSION = 7
 
 # table -> {column: DDL} additive columns.
 _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
@@ -20,6 +20,7 @@ _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
         "company_name_snapshot": "VARCHAR(200)",
         "company_contact_snapshot": "VARCHAR(1000)",
         "company_logo_snapshot_path": "VARCHAR(500)",
+        "inputs_fingerprint": "VARCHAR(64)",
     },
     "employees": {
         "archived_date": "DATE",

@@ -41,11 +41,17 @@ export const STEP_PAYSLIPS = 4
 export const STEP_PAID = 5
 
 export function PayrollWarnings({ run }: { run: PayrollRun | null }) {
-  if (!run || run.warnings.length === 0) return null
+  if (!run || (run.warnings.length === 0 && !run.outdated)) return null
   return (
     <Alert tone="warning" role="status">
       <strong>Review before finalizing:</strong>
       <ul>
+        {run.outdated ? (
+          <li>
+            This draft is outdated: attendance, leave or salary changed after it
+            was generated. Recompute it before finalizing.
+          </li>
+        ) : null}
         {run.warnings.map((warning) => (
           <li key={warningText(warning)}>{warningText(warning)}</li>
         ))}

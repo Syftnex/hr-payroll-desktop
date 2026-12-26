@@ -285,7 +285,9 @@ def leave_dict(req: LeaveRequest, session: Session) -> dict[str, object]:
     }
 
 
-def payroll_run_dict(run: PayrollRun, *, detail: bool = True) -> dict[str, object]:
+def payroll_run_dict(
+    run: PayrollRun, *, detail: bool = True, outdated: bool = False
+) -> dict[str, object]:
     adjustments_total = sum(a.amount_minor for a in run.adjustments)
     data: dict[str, object] = {
         "id": run.id,
@@ -295,6 +297,7 @@ def payroll_run_dict(run: PayrollRun, *, detail: bool = True) -> dict[str, objec
         "unpaid_divisor_days": run.unpaid_divisor_days,
         "unpaid_leave_day_count": run.unpaid_leave_day_count,
         "warnings": run.warnings,
+        "outdated": outdated,
         "totals": {
             "gross_minor": sum(line.gross_minor for line in run.lines),
             "deductions_minor": sum(line.deductions_minor for line in run.lines),

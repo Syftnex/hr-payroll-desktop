@@ -544,6 +544,7 @@ export interface PayrollRun {
   unpaid_divisor_days: number
   currency?: string
   warnings: PayrollWarning[]
+  outdated?: boolean
   lines: PayrollLine[]
   totals: { gross_minor: number; deductions_minor: number; net_minor: number }
   adjustments: PayrollAdjustment[]

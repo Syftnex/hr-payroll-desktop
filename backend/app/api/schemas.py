@@ -172,6 +172,7 @@ class PayrollRunOut(BaseModel):
     unpaid_divisor_days: int
     unpaid_leave_day_count: str = "working"
     warnings: list[str] = []
+    outdated: bool = False
     totals: PayrollTotalsOut
     created_at: str | None = None
     finalized_at: str | None = None

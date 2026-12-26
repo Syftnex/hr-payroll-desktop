@@ -285,6 +285,11 @@ class PayrollRun(Base):
     # the atomic finalize claim (conditional UPDATE ... WHERE
     # status='draft' AND version=:expected).
     version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Hash of inputs the draft was computed from; mismatch at
+    # finalize means recompute is mandatory. NULL = outdated.
+    inputs_fingerprint: Mapped[str | None] = mapped_column(
+        String(64), nullable=True
+    )
     warnings_json: Mapped[str] = mapped_column(Text, default="[]")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     finalized_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

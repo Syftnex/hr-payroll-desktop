@@ -30,7 +30,11 @@ from app.services.payroll_calc import (
     as_component_kind,
     totals_from_components,
 )
-from app.services.payroll_compute import compute_lines
+from app.services.payroll_compute import (
+    compute_lines,
+    draft_outdated,
+    inputs_fingerprint,
+)
 from app.services.payroll_lifecycle import (
     MAX_ONE_TIME_PER_LINE,
     claim_draft_mutation,
@@ -59,7 +63,12 @@ def list_payroll(
         .offset(offset)
     ).all()
     return {
-        "items": [payroll_run_dict(run, detail=False) for run in runs],
+        "items": [
+            payroll_run_dict(
+                run, detail=False, outdated=draft_outdated(session, run)
+            )
+            for run in runs
+        ],
         "total": total,
     }
 
@@ -91,6 +100,7 @@ def create_payroll(
     session.add(run)
     session.flush()
     run.warnings = compute_lines(session, run)
+    run.inputs_fingerprint = inputs_fingerprint(session, run)
     session.flush()
     notify(
         session,
@@ -132,7 +142,8 @@ def get_payroll(
     user: Annotated[User, Depends(require_permission("payroll.view"))],
     session: SessionDep,
 ) -> dict:
-    return payroll_run_dict(get_run(session, run_id))
+    run = get_run(session, run_id)
+    return payroll_run_dict(run, outdated=draft_outdated(session, run))
 
 
 class RecomputeIn(ApiModel):
@@ -173,6 +184,7 @@ def recompute_payroll(
     run.lines = []
     session.flush()
     run.warnings = compute_lines(session, run, one_time, payment)
+    run.inputs_fingerprint = inputs_fingerprint(session, run)
     record_audit(
         session,
         user,
@@ -236,6 +248,12 @@ def add_one_time(
         ],
     )
     line.gross_minor, line.deductions_minor, line.net_minor = gross, deductions, net
+    # Refresh the negative-net warning for this line immediately.
+    negative = f"Net pay is negative for {line.employee_name} ({line.code})."
+    warnings = [w for w in run.warnings if w != negative]
+    if net < 0:
+        warnings.append(negative)
+    run.warnings = warnings
     record_audit(
         session,
         user,

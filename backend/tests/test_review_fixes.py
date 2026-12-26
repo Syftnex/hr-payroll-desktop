@@ -388,7 +388,14 @@ def test_finalize_blocks_negative_net_and_bounds(client, auth):
         f"/api/payroll/{run['id']}/finalize", json={"confirm": True}, headers=auth
     )
     assert blocked.status_code == 422
-    assert blocked.json()["code"] == "warnings_not_acknowledged"
+    assert blocked.json()["code"] == "payroll_negative_net"
+    acked = client.post(
+        f"/api/payroll/{run['id']}/finalize",
+        json={"confirm": True, "warnings_acknowledged": True},
+        headers=auth,
+    )
+    assert acked.status_code == 422
+    assert acked.json()["code"] == "payroll_negative_net"
     # One-time total bound.
     line_id = run["lines"][0]["id"]
     huge = client.post(
@@ -850,4 +857,4 @@ def test_pre_migration_backup_before_schema_mutation(tmp_path):
     version = conn.execute("PRAGMA user_version").fetchone()[0]
     conn.close()
     assert "unpaid_leave_day_count" in columns
-    assert version == 6
+    assert version == 7

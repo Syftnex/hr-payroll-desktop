@@ -23,6 +23,7 @@ from app.api.schemas import PayrollRunOut
 from app.db.models import PayrollAdjustment, PayrollRun, User, utcnow
 from app.services.audit import record_audit
 from app.services.notifications import month_label, notify
+from app.services.payroll_compute import draft_outdated, paid_leave_conflicts
 from app.services.payroll_lifecycle import (
     MAX_ADJUSTMENTS_PER_LINE,
     blocking_warnings,
@@ -62,6 +63,34 @@ def finalize_payroll(
     if not body.confirm:
         raise DomainError(
             422, "confirmation_required", "Set confirm=true to finalize payroll"
+        )
+    # Hard blocks: these can never be acknowledged away.
+    if draft_outdated(session, run):
+        raise DomainError(
+            422,
+            "payroll_outdated",
+            "Attendance, leave or salary changed after this draft was "
+            "generated. Recompute the draft, review it, then finalize.",
+        )
+    conflicts = paid_leave_conflicts(session, run)
+    if conflicts:
+        raise DomainError(
+            422,
+            "payroll_leave_conflict",
+            "Resolve the attendance/paid-leave conflict(s) before "
+            "finalizing: " + " ".join(conflicts),
+        )
+    negative = [line for line in run.lines if line.net_minor < 0]
+    if negative:
+        raise DomainError(
+            422,
+            "payroll_negative_net",
+            "Net pay is negative for "
+            + ", ".join(
+                f"{line.employee_name} ({line.code})" for line in negative
+            )
+            + ". Reduce the deductions before finalizing; negative "
+            "salary cannot be finalized.",
         )
     blocking = blocking_warnings(run)
     if blocking and not body.warnings_acknowledged:

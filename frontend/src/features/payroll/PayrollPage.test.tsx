@@ -102,7 +102,7 @@ describe('PayrollPage stepper', () => {
     expect(finalize?.method).toBe('POST')
     expect(finalize?.body).toEqual({
       confirm: true,
-      warnings_acknowledged: true,
+      warnings_acknowledged: false,
     })
     const create = calls.find(
       (call) => call.method === 'POST' && call.path === '/payroll',
